@@ -41,5 +41,5 @@ build() {
 package() {
   cd build
   make DESTDIR="$pkgdir" install
-  install -Dm644 ../telepathy-qt/COPYING.LGPL "$pkgdir/usr/share/licenses/$pkgname/COPYING.LGPL"
+  install -Dm644 ../telepathy-qt/COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
 }

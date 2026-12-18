@@ -14,7 +14,7 @@ sha256sums=('dcc91fa022b550c11cf83a83e9cf2d45878bbdd239e3810b068257e7a8349bc5')
 
 build() {
   cd "$srcdir/geonames-0.3.2"
-  cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF
+  cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF
   cmake --build build -j"$(nproc)"
 }
 

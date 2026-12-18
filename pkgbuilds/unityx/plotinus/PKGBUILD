@@ -14,7 +14,7 @@ sha256sums=('SKIP')
 
 build() {
   cd "$srcdir/unityx/unityx/plotinus"
-  cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib 
+  cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_LIBDIR=lib 
   cmake --build build -j"$(nproc)"
 }
 

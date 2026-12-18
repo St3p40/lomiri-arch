@@ -13,7 +13,7 @@ source=("ucc.tar.gz::https://archive.ubuntu.com/ubuntu/pool/universe/u/unity-con
 sha256sums=('b066a844d54f5c8dac9639a429f4e3d313f1828d265ec39e691c5dcea7d06c0e')
 
 build() {
-  cd "$srcdir/unity-control-center-15.04.0+23.04.20230220"
+  cd "$srcdir"
   if [[ ! -x ./configure ]]; then
     NOCONFIGURE=1 ./autogen.sh 2>/dev/null || autoreconf -fi
   fi
@@ -22,7 +22,7 @@ build() {
 }
 
 package() {
-  cd "$srcdir/unity-control-center-15.04.0+23.04.20230220"
+  cd "$srcdir"
   make DESTDIR="$pkgdir" install
   # Install upstream license/copyright texts
   if [[ -f "$srcdir/debian/copyright" ]]; then
