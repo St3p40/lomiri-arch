@@ -1,0 +1,24 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Part of the UnityX stack for Arch Linux; see pkgbuilds/README.md.
+pkgname=geonames
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Geonames library"
+arch=('x86_64')
+url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
+license=('GPL-2.0-or-later')
+depends=('glib2')
+makedepends=('base-devel' 'cmake' 'git')
+source=("geonames.tar.bz2::https://deb.debian.org/debian/pool/main/g/geonames/geonames_0.3.2.orig.tar.bz2")
+sha256sums=('dcc91fa022b550c11cf83a83e9cf2d45878bbdd239e3810b068257e7a8349bc5')
+
+build() {
+  cd "$srcdir/geonames-0.3.2"
+  cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/geonames-0.3.2"
+  DESTDIR="$pkgdir" cmake --install build
+}

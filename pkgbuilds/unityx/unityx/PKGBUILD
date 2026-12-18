@@ -1,0 +1,24 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Part of the UnityX stack for Arch Linux; see pkgbuilds/README.md.
+pkgname=unityx
+pkgver=0.6.2
+pkgrel=1
+pkgdesc="UnityX desktop shell (Unity 7 continuation)"
+arch=('x86_64')
+url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
+license=('GPL-3.0-or-later')
+depends=('appstream-glib' 'at-spi2-core' 'bamf' 'cairo' 'dee' 'gdk-pixbuf2' 'glib2' 'glu' 'gtk3' 'harfbuzz' 'json-glib' 'libdbusmenu-glib' 'libgcc' 'libglvnd' 'libindicator' 'libnotify' 'libpng' 'libsigc++' 'libstdc++' 'libunity' 'libx11' 'libxext' 'libxfixes' 'libxi' 'libxinerama' 'libxrender' 'libxxf86vm' 'nux' 'pango' 'pcre' 'startup-notification' 'zeitgeist' 'zlib')
+makedepends=('base-devel' 'cmake' 'git')
+source=("unityx::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/unityx.git#commit=2642726dba170fadf0e90bef5a75948085355754")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/unityx"
+  cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DENABLE_X_SUPPORT=ON
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/unityx"
+  DESTDIR="$pkgdir" cmake --install build
+}

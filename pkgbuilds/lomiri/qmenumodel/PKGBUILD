@@ -1,0 +1,48 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package qmenumodel (0.10.0-3) + local fixes.
+pkgname=qmenumodel
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Qt QMenuModel bindings"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/qmenumodel"
+license=('custom')
+depends=('glib2' 'libgcc' 'libstdc++' 'qt5-base' 'qt5-declarative')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "qmenumodel_0.10.0.orig.tar.gz::https://deb.debian.org/debian/pool/main/q/qmenumodel/qmenumodel_0.10.0.orig.tar.gz"
+  "qmenumodel_0.10.0-3.debian.tar.xz::https://deb.debian.org/debian/pool/main/q/qmenumodel/qmenumodel_0.10.0-3.debian.tar.xz"
+)
+sha256sums=('67cc8ef2544b757afa45fdb718208d9e110e59bc262166a9a9f64a92faa8d3a0' '0d74d9f5364d6bb3ab1770194b235ad95aaaadb29aaea727eb1ab50614a31b4f')
+
+_extractdir='qmenumodel-0.10.0'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

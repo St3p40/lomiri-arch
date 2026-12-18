@@ -1,0 +1,51 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-indicator-network (1.99.0-1) + local fixes.
+pkgname=lomiri-indicator-network
+pkgver=1.99.0
+pkgrel=1
+pkgdesc="Lomiri network indicator"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-indicator-network"
+license=('custom')
+depends=('glib2' 'libgcc' 'libqofono' 'libsecret' 'libstdc++' 'lomiri-url-dispatcher' 'qt5-base' 'qt5-declarative')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-indicator-network_1.99.0.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-network/lomiri-indicator-network_1.99.0.orig.tar.bz2"
+  "lomiri-indicator-network_1.99.0-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-network/lomiri-indicator-network_1.99.0-1.debian.tar.xz"
+)
+sha256sums=('d70d89cb991ec1f91088aa4338709c81c25fc2389c6ec5ef1634313dd7264897' '72723036c51abebb421604bf2a0a4d565e98bb3ecc80385de1c51089a060d185')
+
+_extractdir='lomiri-indicator-network-1.99.0'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/1003_no-abs-paths-in-documentation.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1004_ignore-SimPin2.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    -DENABLE_MECHANICD=OFF
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

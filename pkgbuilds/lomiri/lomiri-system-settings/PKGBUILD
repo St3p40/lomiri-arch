@@ -1,0 +1,54 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-system-settings (1.5.0-4) + local fixes.
+pkgname=lomiri-system-settings
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Lomiri system settings"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-system-settings"
+license=('custom')
+depends=('accountsservice' 'click' 'geonames' 'glib2' 'gnome-desktop-4' 'gsettings-qt' 'icu' 'libgcc' 'libstdc++' 'polkit' 'qt5-base' 'qt5-declarative' 'systemd-libs' 'trust-store' 'upower')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-system-settings_1.5.0.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-system-settings/lomiri-system-settings_1.5.0.orig.tar.bz2"
+  "lomiri-system-settings_1.5.0-4.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-system-settings/lomiri-system-settings_1.5.0-4.debian.tar.xz"
+)
+sha256sums=('30b729b1574a94392f4b263e1933fbfb2d79249ca21e7db650eaf3ed96fa67f0' 'ae35a1e1895aa38d1d96ff925434a682bb959dba8976925bc56a549cb8d1781a')
+
+_extractdir='lomiri-system-settings-1.5.0'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/1001_time-date-policy.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2002_use-Noto-font-instead-of-Ubuntu-font.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2013_show-hotspot-on-desktop.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2014_removing-Ubuntu-Touch+Halium-specific-code.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2015_hide-microphone-camera-restrictions.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

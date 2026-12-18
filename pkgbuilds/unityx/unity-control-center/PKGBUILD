@@ -1,0 +1,27 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Part of the UnityX stack for Arch Linux; see pkgbuilds/README.md.
+pkgname=unity-control-center
+pkgver=15.04.0
+pkgrel=1
+pkgdesc="Unity Control Center (System Settings)"
+arch=('x86_64')
+url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
+license=('GPL-2.0-or-later')
+depends=('accountsservice' 'at-spi2-core' 'cairo' 'e2fsprogs' 'fontconfig' 'gdk-pixbuf2' 'geonames' 'glib2' 'gnome-desktop' 'gnome-menus' 'gtk3' 'harfbuzz' 'json-glib' 'krb5' 'libcanberra' 'libcolord' 'libglvnd' 'libgtop' 'libibus' 'libmm-glib' 'libnm' 'libnma' 'libnotify' 'libpulse' 'libpwquality' 'libtimezonemap' 'libwacom' 'libx11' 'libxcrypt' 'libxext' 'libxi' 'libxml2' 'libxrandr' 'pango' 'polkit' 'unity-settings-daemon' 'upower' 'zlib')
+makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'gettext' 'intltool' 'gnome-common')
+source=("ucc.tar.gz::https://archive.ubuntu.com/ubuntu/pool/universe/u/unity-control-center/unity-control-center_15.04.0+23.04.20230220.orig.tar.gz")
+sha256sums=('b066a844d54f5c8dac9639a429f4e3d313f1828d265ec39e691c5dcea7d06c0e')
+
+build() {
+  cd "$srcdir/unity-control-center-15.04.0+23.04.20230220"
+  if [[ ! -x ./configure ]]; then
+    NOCONFIGURE=1 ./autogen.sh 2>/dev/null || autoreconf -fi
+  fi
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+  make -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/unity-control-center-15.04.0+23.04.20230220"
+  make DESTDIR="$pkgdir" install
+}

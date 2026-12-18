@@ -1,0 +1,48 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package cmake-extras (1.10-1) + local fixes.
+pkgname=cmake-extras
+pkgver=1.10
+pkgrel=1
+pkgdesc="Common cmake modules from Ubuntu"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/cmake-extras"
+license=('custom')
+depends=()
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "cmake-extras_1.10.orig.tar.bz2::https://deb.debian.org/debian/pool/main/c/cmake-extras/cmake-extras_1.10.orig.tar.bz2"
+  "cmake-extras_1.10-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/c/cmake-extras/cmake-extras_1.10-1.debian.tar.xz"
+)
+sha256sums=('fa15760e81d5ff93571b55773fa4323c430d783c27a0b60107b3a0c225dd58b6' '0a5cb795877bfd17f1fcf01c4fecb33815cb29c59c97ad08a3548984649b704a')
+
+_extractdir='cmake-extras-1.10'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

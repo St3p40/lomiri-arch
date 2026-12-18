@@ -1,0 +1,24 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Part of the UnityX stack for Arch Linux; see pkgbuilds/README.md.
+pkgname=vala-panel-appmenu
+pkgver=26.12
+pkgrel=1
+pkgdesc="Global menu plugin (xfce4 panel) + appmenu-registrar"
+arch=('x86_64')
+url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
+license=('GPL-3.0-or-later')
+depends=('glib2' 'gtk3' 'libxcb' 'xcb-util-wm' 'xfce4-panel' 'xfconf')
+makedepends=('base-devel' 'meson' 'ninja' 'pkgconf' 'git')
+source=("vala-panel-appmenu::git+https://github.com/rilian-la-te/vala-panel-appmenu.git#commit=6f06de75485d2a7abaa9f2af2f561a68859a599a")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/vala-panel-appmenu"
+  meson setup build --prefix=/usr --libdir=/usr/lib 
+  ninja -C build
+}
+
+package() {
+  cd "$srcdir/vala-panel-appmenu"
+  DESTDIR="$pkgdir" meson install -C build --no-rebuild
+}

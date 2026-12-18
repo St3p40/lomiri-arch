@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package net-cpp (3.2.3-1) + local fixes.
+pkgname=net-cpp
+pkgver=3.2.3
+pkgrel=1
+pkgdesc="Network C++ library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/net-cpp"
+license=('custom')
+depends=('boost-libs' 'curl' 'libgcc' 'libstdc++')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "net-cpp_3.2.3.orig.tar.bz2::https://deb.debian.org/debian/pool/main/n/net-cpp/net-cpp_3.2.3.orig.tar.bz2"
+  "net-cpp_3.2.3-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/n/net-cpp/net-cpp_3.2.3-1.debian.tar.xz"
+)
+sha256sums=('e30604d0972d01e511624f29dd9990ec64c08cc3a7d8d02565a127c48e0c36b8' 'e80c63e2445005ad2e1157f6ba43224f3ac6918aa4cec32c0ee75ba37c8f6271')
+
+_extractdir='net-cpp-3.2.3'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/2001_no-tests-that-require-inet-access.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

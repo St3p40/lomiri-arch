@@ -1,0 +1,27 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Part of the UnityX stack for Arch Linux; see pkgbuilds/README.md.
+pkgname=windowck-plugin
+pkgver=1.0
+pkgrel=1
+pkgdesc="Xfce window control buttons plugin for UnityX"
+arch=('x86_64')
+url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
+license=('GPL-2.0-or-later')
+depends=('at-spi2-core' 'cairo' 'gdk-pixbuf2' 'glib2' 'gtk3' 'harfbuzz' 'libwnck3' 'libxfce4ui' 'libxfce4util' 'pango' 'xfce4-panel' 'xfconf' 'zlib')
+makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'intltool' 'xfce4-panel' 'gtk3')
+source=("unityx::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/unityx.git#commit=2642726dba170fadf0e90bef5a75948085355754")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/unityx/unityx/windowck-plugin"
+  if [[ ! -x ./configure ]]; then
+    NOCONFIGURE=1 ./autogen.sh 2>/dev/null || autoreconf -fi
+  fi
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+  make -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/unityx/unityx/windowck-plugin"
+  make DESTDIR="$pkgdir" install
+}

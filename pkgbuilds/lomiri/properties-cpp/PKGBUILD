@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package properties-cpp (0.0.4-1) + local fixes.
+pkgname=properties-cpp
+pkgver=0.0.4
+pkgrel=1
+pkgdesc="C++ properties library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/properties-cpp"
+license=('custom')
+depends=()
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "properties-cpp_0.0.4.orig.tar.bz2::https://deb.debian.org/debian/pool/main/p/properties-cpp/properties-cpp_0.0.4.orig.tar.bz2"
+  "properties-cpp_0.0.4-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/p/properties-cpp/properties-cpp_0.0.4-1.debian.tar.xz"
+)
+sha256sums=('572444a88d4709b12adce122ee9ab67690bc72306b8078b4dfebd221e596aaba' '4c91a4359029300857c06501863ccc99842a922c53b6399674641bf5ac3dc90f')
+
+_extractdir='properties-cpp-0.0.4'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/1002_reproducible-builds.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

@@ -1,0 +1,24 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Part of the UnityX stack for Arch Linux; see pkgbuilds/README.md.
+pkgname=libsoup2
+pkgver=2.74.3
+pkgrel=1
+pkgdesc="libsoup 2.74 (legacy, needed by libtimezonemap)"
+arch=('x86_64')
+url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
+license=('LGPL-2.0-or-later')
+depends=('brotli' 'glib2' 'krb5' 'libpsl' 'libxml2' 'sqlite' 'zlib')
+makedepends=('base-devel' 'meson' 'ninja' 'pkgconf' 'glib2-devel')
+source=("libsoup.tar.xz::https://download.gnome.org/sources/libsoup/2.74/libsoup-2.74.3.tar.xz")
+sha256sums=('e4b77c41cfc4c8c5a035fcdc320c7bc6cfb75ef7c5a034153df1413fa1d92f13')
+
+build() {
+  cd "$srcdir/libsoup-2.74.3"
+  meson setup build --prefix=/usr --libdir=/usr/lib -Dintrospection=disabled -Dvapi=disabled -Dgtk_doc=false -Dtests=false
+  ninja -C build
+}
+
+package() {
+  cd "$srcdir/libsoup-2.74.3"
+  DESTDIR="$pkgdir" meson install -C build --no-rebuild
+}

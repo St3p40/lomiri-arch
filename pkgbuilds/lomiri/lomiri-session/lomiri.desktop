@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Lomiri
+Comment=The converged Lomiri shell
+Exec=/usr/bin/lomiri-session
+Type=Application
+DesktopNames=Lomiri

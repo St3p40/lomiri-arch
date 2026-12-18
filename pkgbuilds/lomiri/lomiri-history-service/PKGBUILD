@@ -1,0 +1,52 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-history-service (0.7-2) + local fixes.
+pkgname=lomiri-history-service
+pkgver=0.7
+pkgrel=1
+pkgdesc="Lomiri history service"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-history-service"
+license=('custom')
+depends=('libgcc' 'libphonenumber' 'libstdc++' 'qt5-base' 'qt5-declarative' 'qt5-pim-git' 'sqlite' 'telepathy-qt-git')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-history-service_0.7.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-history-service/lomiri-history-service_0.7.orig.tar.bz2"
+  "lomiri-history-service_0.7-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-history-service/lomiri-history-service_0.7-2.debian.tar.xz"
+)
+sha256sums=('c9ab04634cec52e4ce64b909d4619781fb82e50a669876f6c2b1755cb286e2e9' '2e1ad03e2e342ec37c23ae360e941968ae9b55e70d0281c9b9cda688e8c89429')
+
+_extractdir='lomiri-history-service-0.7'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/1001_qtcontacts-sqlite-backend.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1002_no-need-for-abook-service-anymore.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2000_sleep.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

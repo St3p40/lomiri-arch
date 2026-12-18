@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package dbus-cpp (5.0.6-6) + local fixes.
+pkgname=dbus-cpp
+pkgver=5.0.6
+pkgrel=1
+pkgdesc="DBus C++ library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/dbus-cpp"
+license=('custom')
+depends=('boost-libs' 'dbus' 'libgcc' 'libstdc++' 'libxml2' 'process-cpp')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "dbus-cpp_5.0.6.orig.tar.bz2::https://deb.debian.org/debian/pool/main/d/dbus-cpp/dbus-cpp_5.0.6.orig.tar.bz2"
+  "dbus-cpp_5.0.6-6.debian.tar.xz::https://deb.debian.org/debian/pool/main/d/dbus-cpp/dbus-cpp_5.0.6-6.debian.tar.xz"
+)
+sha256sums=('31316a63059d49ed01072958745e94a4275482d3b8e5682364c870436b5a7fc8' '1d4d5bf60ad693c92d4f5a934932865ee12dd374fa7db32a05477c511573736c')
+
+_extractdir='dbus-cpp-5.0.6'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/2001_dont-build-with-werror.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

@@ -1,0 +1,48 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package process-cpp (3.1.1-1) + local fixes.
+pkgname=process-cpp
+pkgver=3.1.1
+pkgrel=1
+pkgdesc="Process C++ library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/process-cpp"
+license=('custom')
+depends=('boost-libs' 'libgcc' 'libstdc++')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "process-cpp_3.1.1.orig.tar.bz2::https://deb.debian.org/debian/pool/main/p/process-cpp/process-cpp_3.1.1.orig.tar.bz2"
+  "process-cpp_3.1.1-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/p/process-cpp/process-cpp_3.1.1-1.debian.tar.xz"
+)
+sha256sums=('b365d4f80fc25c5aa15cedb17b31ef5e1bb304ff1b43378be9b9ddb22a6bb3a0' 'b0c90dae07e1f48291800716a9555e5da763341f87df36cf0046dfa80d02ab2e')
+
+_extractdir='process-cpp-3.1.1'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

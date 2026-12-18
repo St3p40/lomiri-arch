@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-api (0.3.2-2) + local fixes.
+pkgname=lomiri-api
+pkgver=0.3.2
+pkgrel=1
+pkgdesc="Lomiri API library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-api"
+license=('custom')
+depends=('glib2' 'libgcc' 'libstdc++')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-api_0.3.2.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-api/lomiri-api_0.3.2.orig.tar.bz2"
+  "lomiri-api_0.3.2-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-api/lomiri-api_0.3.2-2.debian.tar.xz"
+)
+sha256sums=('d9466849ab779d696923be174475745eaadf55632a560ca1bf161018c5ab7ac8' '0443bb965125fa69f5394116c69fc2bf581f029fd2e65dd3bc686af96daa6187')
+
+_extractdir='lomiri-api-0.3.2'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/2001_disable-GioMemory_test.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    -DENABLE_QT6=OFF
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

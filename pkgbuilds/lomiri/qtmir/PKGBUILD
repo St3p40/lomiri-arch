@@ -1,0 +1,64 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package qtmir (0.8.0~git20260226.fb30a11-9) + local fixes.
+pkgname=qtmir
+pkgver=0.8.0
+pkgrel=1
+pkgdesc="Qt platform plugin for Mir / Lomiri"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/qtmir"
+license=('custom')
+depends=('fontconfig' 'freetype2' 'glib2' 'gsettings-qt' 'harfbuzz' 'libgcc' 'libglvnd' 'libstdc++' 'libxkbcommon' 'lomiri-app-launch' 'lomiri-content-hub' 'lomiri-url-dispatcher' 'lttng-ust' 'mir' 'process-cpp' 'qt5-base' 'qt5-declarative' 'qt5-sensors' 'util-linux-libs' 'wayland')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "qtmir_0.8.0~git20260226.fb30a11.orig.tar.xz::https://deb.debian.org/debian/pool/main/q/qtmir/qtmir_0.8.0~git20260226.fb30a11.orig.tar.xz"
+  "qtmir_0.8.0~git20260226.fb30a11-9.debian.tar.xz::https://deb.debian.org/debian/pool/main/q/qtmir/qtmir_0.8.0~git20260226.fb30a11-9.debian.tar.xz"
+  "arch-fixes.patch"
+)
+sha256sums=('37f696dc423274a48d3b7736a7763732d6c0a2fa8edae8435b244d495b0601fc' '19689919e4e459eab2073de8c6bc441a7a8a3202962681489b9b5233a38ef47b' '796863d6f6265df697cece4eb35212d6c228e992845fee4297b8b736b666985b')
+
+_extractdir='qtmir-0.8.0~git20260226.fb30a11'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/2002_no-requires-provides-check.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2003_disable-benchmarks.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0030_mirserver-update-for-Mir-2.22.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0031_demos-drop-usage-of-deprecated-Descriptors.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0032_mirsurface-add-mirror_mode_set_to.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0033_Revert-src-platforms-Fix-synchronization-bug-with-Mi.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0034_Allow-the-use-of-the-Qt-6-build-of-maliit-server.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1001_do-not-focus-windows-on-touchdown-events.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0035_surfacemanager-windowmodel-guard-against-null-GLRenderingProvider.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0036_mirsurface-show-X11-override-redirect-windows-when-ready.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0037_force-inputmethod-on-maliit-servers.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0038_mirserver-do-not-use-internal-miroil-DisplayListener.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1002_mirserver-Mir-2.28.0-and-later-already-provide-org_k.patch"
+  patch -Np1 -i "$srcdir/arch-fixes.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    -DWITH_MIR2=ON -DWITH_CONTENTHUB=ON -DWITH_VALGRIND=OFF
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

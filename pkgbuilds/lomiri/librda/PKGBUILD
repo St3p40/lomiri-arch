@@ -1,0 +1,43 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package librda (0.0.5-2) + local fixes.
+pkgname=librda
+pkgver=0.0.5
+pkgrel=1
+pkgdesc="RDA library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/librda"
+license=('custom')
+depends=('glib2')
+makedepends=('autoconf' 'automake' 'base-devel' 'gettext' 'libtool' 'pkgconf')
+source=(
+  "librda_0.0.5.orig.tar.gz::https://deb.debian.org/debian/pool/main/libr/librda/librda_0.0.5.orig.tar.gz"
+  "librda_0.0.5-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/libr/librda/librda_0.0.5-2.debian.tar.xz"
+)
+sha256sums=('67fd785b62e05bd2aa01bc58215b759af213e836956a7ac52aa21c4953f89b65' '08537e229b75e8ce72f346dab27dada6e74df03d9d9e56dba82be0328574348f')
+
+_extractdir='librda-0.0.5'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/0001_NEWS-Post-release-update-of-NEWS-file.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  autoreconf -fi
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+  make -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  make DESTDIR="$pkgdir" install
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

@@ -1,0 +1,21 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Local session integration package for Lomiri on Arch Linux.
+pkgname=lomiri-session
+pkgver=1.0.2
+pkgrel=1
+pkgdesc="Lomiri session files, launcher and default wallpaper link"
+arch=('x86_64')
+url="https://github.com/ubports/lomiri"
+license=('GPL-3.0-or-later')
+depends=('lomiri')
+makedepends=('base-devel')
+source=("lomiri-session" "lomiri-greeter-wrapper" "lomiri.desktop")
+sha256sums=('eceadb9997dfacd311eb1bd64910714d964bc574dd3af087e80c8149ed71c2a4' 'ef8d4478d2c60a5248ee1856cc805f9505570a52a471f4233d806c39615f4c62' 'a928e8e715c1e1a5b98974cbac5c669c5182e5f1ff846bf2f63eee933c869988')
+
+package() {
+  install -Dm755 "$srcdir/lomiri-session" "$pkgdir/usr/bin/lomiri-session"
+  install -Dm755 "$srcdir/lomiri-greeter-wrapper" "$pkgdir/usr/bin/lomiri-greeter-wrapper"
+  install -Dm644 "$srcdir/lomiri.desktop" "$pkgdir/usr/share/wayland-sessions/lomiri.desktop"
+  install -d "$pkgdir/usr/share/backgrounds"
+  ln -s /usr/share/backgrounds/22.04_LTS_Jammy_Jellyfish.png "$pkgdir/usr/share/backgrounds/lomiri-default-background.png"
+}

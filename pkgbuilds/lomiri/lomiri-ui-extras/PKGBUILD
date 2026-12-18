@@ -1,0 +1,48 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-ui-extras (0.8.2-1) + local fixes.
+pkgname=lomiri-ui-extras
+pkgver=0.8.2
+pkgrel=1
+pkgdesc="Lomiri UI extras QML modules"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-ui-extras"
+license=('custom')
+depends=('exiv2' 'libcups' 'libgcc' 'libstdc++' 'pam' 'qt5-base' 'qt5-declarative')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-ui-extras_0.8.2.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-ui-extras/lomiri-ui-extras_0.8.2.orig.tar.bz2"
+  "lomiri-ui-extras_0.8.2-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-ui-extras/lomiri-ui-extras_0.8.2-1.debian.tar.xz"
+)
+sha256sums=('5d09e70fc1c2394dcea5446764da06d496ce22372bd1bfa0d897a47b68e51c1f' '6aa2b3eb4d5a166198c224536668773049f4493c867277f2af6af5c5836f28b1')
+
+_extractdir='lomiri-ui-extras-0.8.2'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

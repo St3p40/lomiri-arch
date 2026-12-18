@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-indicator-transfer (1.2.1-1) + local fixes.
+pkgname=lomiri-indicator-transfer
+pkgver=1.2.1
+pkgrel=1
+pkgdesc="Lomiri transfer indicator"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-indicator-transfer"
+license=('custom')
+depends=('click' 'glib2' 'json-glib' 'libgcc' 'libstdc++' 'lomiri-app-launch')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-indicator-transfer_1.2.1.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-transfer/lomiri-indicator-transfer_1.2.1.orig.tar.bz2"
+  "lomiri-indicator-transfer_1.2.1-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-transfer/lomiri-indicator-transfer_1.2.1-1.debian.tar.xz"
+)
+sha256sums=('bc1da1a1753c1051842187aec53e51d253f277c784188e85f40f35a49d5f1935' '960699e859f6250647740e8bda1fb654ab95080fe7943b766d2fa7ff5a95f088')
+
+_extractdir='lomiri-indicator-transfer-1.2.1'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/0001_data-com.lomiri.indicator.transfer-Add-desktop_greet.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

@@ -1,0 +1,68 @@
+--- a/src/modules/QtMir/Application/mirsurfaceitem.cpp
++++ b/src/modules/QtMir/Application/mirsurfaceitem.cpp
+@@ -370,14 +370,30 @@
+     } else {
+         // Stretch
+         const QSize &textureSize = texture->textureSize();
+-        qWarning() << "Streethcing" << height() << textureSize.height();
+-        node->setSubSourceRect(QRectF(0, 0, 1, 1));
+-
+         auto r = subtextures[0].extent;
+-        auto offset_x = r.x();
+-        auto offset_y = r.y();
+-        node->setTargetRect(QRectF(offset_x, offset_y, width(), height()));
+-        node->setInnerTargetRect(QRectF(offset_x, offset_y, width(), height()));
++        const qreal offset_x = r.x();
++        const qreal offset_y = r.y();
++
++        if (offset_x < 0 || offset_y < 0) {
++            // The client buffer is larger than the surface content (e.g. GTK client-side
++            // decorations/shadows): it is positioned at (offset_x, offset_y) relative to the
++            // surface origin, so the surface rect (0,0,width,height) corresponds to the
++            // sub-rect starting at (-offset_x, -offset_y) inside the buffer. Crop to that
++            // region and map it 1:1 onto the item so the content fills the window.
++            const qreal tw = qMax(1, textureSize.width());
++            const qreal th = qMax(1, textureSize.height());
++            qreal u0 = qBound(0.0, -offset_x / tw, 1.0);
++            qreal v0 = qBound(0.0, -offset_y / th, 1.0);
++            qreal u1 = qBound(0.0, (width() - offset_x) / tw, 1.0);
++            qreal v1 = qBound(0.0, (height() - offset_y) / th, 1.0);
++            node->setSubSourceRect(QRectF(u0, v0, qMax(0.0, u1 - u0), qMax(0.0, v1 - v0)));
++            node->setTargetRect(QRectF(0, 0, width(), height()));
++            node->setInnerTargetRect(QRectF(0, 0, width(), height()));
++        } else {
++            node->setSubSourceRect(QRectF(0, 0, 1, 1));
++            node->setTargetRect(QRectF(offset_x, offset_y, width(), height()));
++            node->setInnerTargetRect(QRectF(offset_x, offset_y, width(), height()));
++        }
+     }
+ 
+     node->setFiltering(smooth() ? QSGTexture::Linear : QSGTexture::Nearest);
+
+--- a/src/platforms/mirserver/CMakeLists.txt
++++ b/src/platforms/mirserver/CMakeLists.txt
+@@ -290,6 +290,8 @@
+     Qt5::Quick
+     Qt5::Sensors
+     Qt5::Qml
++    Freetype::Freetype
++    ${HARFBUZZ_LIBRARIES}
+ )
+ 
+ install(TARGETS qpa-mirserver LIBRARY DESTINATION "${QPA_PLUGIN_INSTALL_DIR}")
+
+--- a/src/platforms/mirserver/wrappedwindowmanagementpolicy.cpp
++++ b/src/platforms/mirserver/wrappedwindowmanagementpolicy.cpp
+@@ -697,8 +697,10 @@
+             // restore from minimized if needed
+             if (windowInfo.state() == mir_window_state_minimized) {
+                 auto extraInfo = qtmir::getExtraInfo(windowInfo);
+-                Q_ASSERT(extraInfo->previousState != Mir::MinimizedState);
+-                requestState(window, extraInfo->previousState);
++                auto restoreState = extraInfo->previousState;
++                if (restoreState == Mir::MinimizedState || restoreState == Mir::UnknownState)
++                    restoreState = Mir::RestoredState;
++                requestState(window, restoreState);
+             }
+         }
+ 

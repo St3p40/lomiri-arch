@@ -1,0 +1,11 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -121,7 +121,7 @@
+         ENDIF(CMAKE_BUILD_TYPE MATCHES [cC][oO][vV][eE][rR][aA][gG][eE])
+     endif ()
+ 
+-    add_subdirectory(tests)
++#    add_subdirectory(tests)
+ 
+ endif()
+ 

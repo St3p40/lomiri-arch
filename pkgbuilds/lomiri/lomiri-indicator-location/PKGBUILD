@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-indicator-location (26.6.19-1) + local fixes.
+pkgname=lomiri-indicator-location
+pkgver=26.6.19
+pkgrel=1
+pkgdesc="Lomiri location indicator"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-indicator-location"
+license=('custom')
+depends=('glib2' 'libgcc' 'libstdc++' 'lomiri-app-launch' 'lomiri-url-dispatcher')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-indicator-location_26.6.19.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-location/lomiri-indicator-location_26.6.19.orig.tar.bz2"
+  "lomiri-indicator-location_26.6.19-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-location/lomiri-indicator-location_26.6.19-1.debian.tar.xz"
+)
+sha256sums=('2f498f20ed5d782a0928864b1782bbe76b35d16717b9e7f5928883d67ad379cc' '67f382bfcc1278bd070b2a101bb27a28901660d9b4bce05cfdeb8bcf9178f0d3')
+
+_extractdir='lomiri-indicator-location-26.6.19'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/1002_use-pkgconf-systemd-user-dir.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

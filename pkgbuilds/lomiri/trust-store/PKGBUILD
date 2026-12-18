@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package trust-store (2.0.3-2) + local fixes.
+pkgname=trust-store
+pkgver=2.0.3
+pkgrel=1
+pkgdesc="Trust store library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/trust-store"
+license=('custom')
+depends=('apparmor' 'boost-libs' 'dbus' 'dbus-cpp' 'gflags' 'glib2' 'google-glog' 'gtest' 'libgcc' 'libstdc++' 'process-cpp' 'qt5-base' 'qt5-declarative' 'sqlite' 'wayland')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "trust-store_2.0.3.orig.tar.bz2::https://deb.debian.org/debian/pool/main/t/trust-store/trust-store_2.0.3.orig.tar.bz2"
+  "trust-store_2.0.3-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/t/trust-store/trust-store_2.0.3-2.debian.tar.xz"
+)
+sha256sums=('9bcfd678a4e415f1bbba753a43225350dc6a03d1683a34b9d2a45cd0acb45c1f' 'a84b4f4219c2f7cf33330cb96bbad48f27de050e069d4ba6a150cd87f2d7da8f')
+
+_extractdir='trust-store-2.0.3'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/0001-Fix-pkgconfig-file.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    -DTRUST_STORE_MIR_AGENT_ENABLED=OFF
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

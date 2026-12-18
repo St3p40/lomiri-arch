@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package biometryd (0.4.1-5) + local fixes.
+pkgname=biometryd
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Biometry daemon"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/biometryd"
+license=('custom')
+depends=('apparmor' 'boost-libs' 'dbus' 'dbus-cpp' 'libelf' 'libgcc' 'libstdc++' 'process-cpp' 'qt5-base' 'qt5-declarative' 'sqlite')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "biometryd_0.4.1.orig.tar.bz2::https://deb.debian.org/debian/pool/main/b/biometryd/biometryd_0.4.1.orig.tar.bz2"
+  "biometryd_0.4.1-5.debian.tar.xz::https://deb.debian.org/debian/pool/main/b/biometryd/biometryd_0.4.1-5.debian.tar.xz"
+)
+sha256sums=('7bca236773a4bb6f3ae123657c925a650dacdff1cde07fccb24286bc3e770f54' 'e21bc717bfc8cc182e237a0079eeda4f34a3c25700d1abd8424f04b2cf68d807')
+
+_extractdir='biometryd-0.4.1'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/2001_no-lxc-android-config-service-in-Debian.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

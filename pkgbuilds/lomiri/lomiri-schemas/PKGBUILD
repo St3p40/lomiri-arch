@@ -1,0 +1,52 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-schemas (0.1.13-1) + local fixes.
+pkgname=lomiri-schemas
+pkgver=0.1.13
+pkgrel=1
+pkgdesc="Lomiri GSettings schemas"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-schemas"
+license=('custom')
+depends=()
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-schemas_0.1.13.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-schemas/lomiri-schemas_0.1.13.orig.tar.bz2"
+  "lomiri-schemas_0.1.13-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-schemas/lomiri-schemas_0.1.13-1.debian.tar.xz"
+  "com.lomiri.keyboard.maliit.gschema.xml"
+)
+sha256sums=('7e117a092bd1d4b7d073a200b3c4381edd4cb769aabbd3fdcd3b47768cea8038' '2205ab6b84797b85f38002ea257da13fc4382c4f3f22431054a63463e7972047' '3237943293a93ed77b8dd8ee31443affaf1c4c12fb80d99f9710585520e13179')
+
+_extractdir='lomiri-schemas-0.1.13'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/2001_Replace-default-camera-and-gallery-app-naming.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$srcdir/com.lomiri.keyboard.maliit.gschema.xml" "$pkgdir/usr/share/glib-2.0/schemas/com.lomiri.keyboard.maliit.gschema.xml"
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

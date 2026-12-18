@@ -1,0 +1,32 @@
+--- a/import/Lomiri/Content/CMakeLists.txt
++++ b/import/Lomiri/Content/CMakeLists.txt
+@@ -97,27 +97,6 @@
+ add_custom_target(copy_files_to_build_dir DEPENDS ${QML_OUT_FILES})
+ add_dependencies(${PLUGIN} copy_files_to_build_dir)
+ 
+-if(NOT CMAKE_CROSSCOMPILING)
+-    set(CHECK_DEFAULT_PATH "")
+-    if (EXISTS "/etc/debian_version")
+-        set(CHECK_DEFAULT_PATH "NO_DEFAULT_PATH")
+-    endif()
+-    find_program(QML_PLUGIN_DUMP qmlplugindump REQUIRED
+-                     PATHS /usr/lib/qt${QT_VERSION_MAJOR}/bin
+-                     ${CHECK_DEFAULT_PATH}
+-    )
+-
+-    if (ENABLE_QT6)
+-        set(LOMIRI_CONTENT_VERSION 2.0)
+-    else()
+-        set(LOMIRI_CONTENT_VERSION 1.1)
+-    endif()
+-    add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/plugins.qmltypes
+-        COMMAND ${QML_PLUGIN_DUMP} -noinstantiate -notrelocatable Lomiri.Content ${LOMIRI_CONTENT_VERSION} ../../ > ${CMAKE_CURRENT_BINARY_DIR}/plugins.qmltypes
+-        DEPENDS ${PLUGIN}
+-        WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
+-    )
+-
+-    add_custom_target(Content_generated_files ALL SOURCES ${CMAKE_CURRENT_BINARY_DIR}/plugins.qmltypes)
+-    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/plugins.qmltypes DESTINATION ${CONTENT_HUB_IMPORTS_DIR})
++if(FALSE)
++    # qmltypes generation disabled (Qt5 qmlplugindump may not be present/working on Arch)
+ endif()

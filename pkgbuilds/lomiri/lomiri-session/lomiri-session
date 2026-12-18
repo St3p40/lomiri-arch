@@ -1,0 +1,34 @@
+#!/bin/sh
+# Lomiri session launcher for display managers (sddm / lightdm) and TTY.
+export XDG_CURRENT_DESKTOP=Lomiri
+export DESKTOP_SESSION=lomiri
+export XDG_SESSION_TYPE=wayland
+export QT_QPA_PLATFORM="mirserver;wayland;xcb"
+export QML_NO_TOUCH_COMPRESSION=1
+export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+export QT_AUTO_SCREEN_SCALE_FACTOR=0
+export QT_ACCESSIBILITY=1
+export GTK_CSD=0
+export GTK_THEME="${GTK_THEME:-Yaru-dark}"
+export GRID_UNIT_PX="${GRID_UNIT_PX:-8}"
+export UITK_ICON_THEME="${UITK_ICON_THEME:-suru}"
+
+if [ -z "$XDG_RUNTIME_DIR" ]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+
+export WAYLAND_DISPLAY=wayland-0
+export MIR_SERVER_ENABLE_X11=1
+export MIR_SERVER_XWAYLAND_PATH=/usr/libexec/Xwayland.lomiri
+
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    dbus-update-activation-environment --systemd XDG_CURRENT_DESKTOP DESKTOP_SESSION \
+        WAYLAND_DISPLAY QT_QPA_PLATFORM MIR_SERVER_ENABLE_X11 XDG_RUNTIME_DIR >/dev/null 2>&1 || true
+fi
+
+# Start the Ayatana/Lomiri indicator services (they are bound to lomiri-indicators.target).
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user start lomiri-indicators.target >/dev/null 2>&1 || true
+fi
+
+exec /usr/bin/lomiri --mode="${LOMIRI_MODE:-full-shell}" "$@"

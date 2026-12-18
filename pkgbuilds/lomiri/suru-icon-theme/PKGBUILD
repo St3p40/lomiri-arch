@@ -1,0 +1,30 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package suru-icon-theme (2026.10.0-1) + local fixes.
+pkgname=suru-icon-theme
+pkgver=2026.10.0
+pkgrel=1
+pkgdesc="Suru icon theme"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/suru-icon-theme"
+license=('custom')
+depends=()
+makedepends=('base-devel')
+source=(
+  "suru-icon-theme_2026.10.0.orig.tar.bz2::https://deb.debian.org/debian/pool/main/s/suru-icon-theme/suru-icon-theme_2026.10.0.orig.tar.bz2"
+  "suru-icon-theme_2026.10.0-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/s/suru-icon-theme/suru-icon-theme_2026.10.0-1.debian.tar.xz"
+)
+sha256sums=('b9d0397f368402fa1fb026f03e45d09225809a6891230a732772511a892c3816' '038277750418468fc7cdccaf5ea025ea15fd2889ebdd1d7b206593c0a1462e86')
+
+_extractdir='suru-icon-theme-2026.10.0'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  install -d "$pkgdir/usr/share/icons"
+  cp -a suru "$pkgdir/usr/share/icons/Suru"
+  ln -s Suru "$pkgdir/usr/share/icons/suru"
+}

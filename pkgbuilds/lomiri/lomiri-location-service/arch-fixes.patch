@@ -1,0 +1,11 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -175,7 +175,7 @@
+ add_subdirectory(include)
+ add_subdirectory(po)
+ add_subdirectory(src)
+-add_subdirectory(tests)
++#add_subdirectory(tests)
+ add_subdirectory(qt)
+ 
+ # There's no nice way to format this. Thanks CMake.

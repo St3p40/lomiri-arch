@@ -1,0 +1,48 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package ayatana-indicator-messages (24.5.2-3) + local fixes.
+pkgname=ayatana-indicator-messages
+pkgver=24.5.2
+pkgrel=1
+pkgdesc="Ayatana messages indicator"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/ayatana-indicator-messages"
+license=('custom')
+depends=('accountsservice' 'glib2')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "ayatana-indicator-messages_24.5.2.orig.tar.gz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-messages/ayatana-indicator-messages_24.5.2.orig.tar.gz"
+  "ayatana-indicator-messages_24.5.2-3.debian.tar.xz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-messages/ayatana-indicator-messages_24.5.2-3.debian.tar.xz"
+)
+sha256sums=('a1304d2d28fde2912a91741856b2b6b2242d3b508f2666412b37a35005b3664b' '1cbbedfec6f4414775b7adb09bf687f35a61963c715ddc21cb39ea5bb34be23d')
+
+_extractdir='ayatana-indicator-messages-24.5.2'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

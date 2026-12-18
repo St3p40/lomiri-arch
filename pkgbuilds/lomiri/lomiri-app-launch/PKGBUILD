@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-app-launch (0.2.0-1) + local fixes.
+pkgname=lomiri-app-launch
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Lomiri application launcher"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-app-launch"
+license=('custom')
+depends=('click' 'curl' 'glib2' 'json-glib' 'libgcc' 'libstdc++' 'lttng-ust' 'zeitgeist')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-app-launch_0.2.0.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-app-launch/lomiri-app-launch_0.2.0.orig.tar.bz2"
+  "lomiri-app-launch_0.2.0-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-app-launch/lomiri-app-launch_0.2.0-1.debian.tar.xz"
+)
+sha256sums=('028c0dc3253906fa6267cd1f8452910a4b39c438ad51222fac878e79c368ef86' '280c9e716af4b146a1e1bf4779ee1fcb78895fe2c644ced64b655282a0710dec')
+
+_extractdir='lomiri-app-launch-0.2.0'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/2003_remove-werror.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    -DLOMIRI_APP_LAUNCH_ARCH=x86_64-linux-gnu -DENABLE_MIRCLIENT=OFF
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

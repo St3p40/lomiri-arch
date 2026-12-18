@@ -1,0 +1,54 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package libqtdbustest (0.4.1-2) + local fixes.
+pkgname=libqtdbustest
+pkgver=0.4.1
+pkgrel=1
+pkgdesc="Qt DBus test library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/libqtdbustest"
+license=('custom')
+depends=('libgcc' 'libstdc++' 'qt5-base')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "libqtdbustest_0.4.1.orig.tar.bz2::https://deb.debian.org/debian/pool/main/libq/libqtdbustest/libqtdbustest_0.4.1.orig.tar.bz2"
+  "libqtdbustest_0.4.1-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/libq/libqtdbustest/libqtdbustest_0.4.1-2.debian.tar.xz"
+)
+sha256sums=('72d8af71400c3d9a489faed62cd1c46ec43bdad2cfd649df64ec9633c094ee35' 'e1330bd45b91aa3a7acf8d9d0410a3e31f6e9f4ea7147cbcacc4ccaac19aa564')
+
+_extractdir='libqtdbustest-0.4.1'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/2001_run-test-in-verbose-mode.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1001_disable-suicidal-process-test.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1003_no-QProcess-waitForstarted-timeout.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1004_make-reading-address-from-dbus-daemon-more-robust.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1005_tests-Workaround-cmake-bug.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

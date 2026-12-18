@@ -1,0 +1,61 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package click (0.5.2-13) + local fixes.
+pkgname=click
+pkgver=0.5.2
+pkgrel=1
+pkgdesc="Click package management library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/click"
+license=('custom')
+depends=('glib2' 'json-glib' 'libgee')
+makedepends=('autoconf' 'automake' 'base-devel' 'gettext' 'gobject-introspection' 'gtk-doc' 'libtool' 'pkgconf' 'vala')
+source=(
+  "click_0.5.2.orig.tar.gz::https://deb.debian.org/debian/pool/main/c/click/click_0.5.2.orig.tar.gz"
+  "click_0.5.2-13.debian.tar.xz::https://deb.debian.org/debian/pool/main/c/click/click_0.5.2-13.debian.tar.xz"
+)
+sha256sums=('9cedd405852c6d6a16c4e15c43f9070cd53fb13ca05d50005a9bf790977daba5' 'a0232a26bc8b9a51f164ae68719ac26b2d08575a0b652f4b56771a5dfebf6f47')
+
+_extractdir='click-0.5.2'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/1001_fully-adjust-DEFAULT_ROOT-if-set-via-configure-option.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1002_tests-Stop-using-pkg_resources.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1005_silence-gi-repository-import-warnings.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1006_click-tempdir-own-by-user-daemon-if-tests-run-as-root.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1009_fix-unit-tests-as-root.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1010_fix-ensure-ownership.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1014_improve-check-for-overlayfs-kernel-module.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1018_0755-tempdir-permissions.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1020_run-sphinx-build-with-LANG-C.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2001_tox-ini-only-use-versions-available-in-Debian.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0005_click-tests-Use-SHA256-digest-for-test-signing-click.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1015_drop-using-six.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1016_dont-ship-tests-in-python3-click-package.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0006_fix-implicit-function-declaration.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0007_add-support-for-loongarch.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1021_click-remove-hook-only-on-removal.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1022_convert-to-testsuite.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1023_dont-create-XDG-CACHE-HOME-if-present.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1024_more-types-for-ctypes-typemap.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  autoreconf -fi
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+  make -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  make -C lib/click DESTDIR="$pkgdir" install
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

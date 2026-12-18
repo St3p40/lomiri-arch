@@ -1,0 +1,53 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package persistent-cache-cpp (1.0.5-4) + local fixes.
+pkgname=persistent-cache-cpp
+pkgver=1.0.5
+pkgrel=1
+pkgdesc="Persistent cache C++ library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/persistent-cache-cpp"
+license=('custom')
+depends=()
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "persistent-cache-cpp_1.0.5.orig.tar.gz::https://deb.debian.org/debian/pool/main/p/persistent-cache-cpp/persistent-cache-cpp_1.0.5.orig.tar.gz"
+  "persistent-cache-cpp_1.0.5-4.debian.tar.xz::https://deb.debian.org/debian/pool/main/p/persistent-cache-cpp/persistent-cache-cpp_1.0.5-4.debian.tar.xz"
+  "arch-fixes.patch"
+)
+sha256sums=('f9042b05b5d3e9fbf95c0a8fea2f02de0ccf6a9bacb0e923f163f9e501d61c18' '9a799da09a44503b1d07ff9fed8c89f91b71ac00cc0f3368bdde91226582a598' 'ee4b74deff42a31d2d3dedc2c4c8069286a9b4548ae09134e54e332ae5aebe3b')
+
+_extractdir='persistent-cache-cpp-1.0.5'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/0001_explicitly-include-boost-optional-optional_io-hpp.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/11.patch"
+  patch -Np1 -i "$srcdir/arch-fixes.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

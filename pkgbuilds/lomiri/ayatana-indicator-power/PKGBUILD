@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package ayatana-indicator-power (26.6.0-2) + local fixes.
+pkgname=ayatana-indicator-power
+pkgver=26.6.0
+pkgrel=1
+pkgdesc="Ayatana power indicator"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/ayatana-indicator-power"
+license=('custom')
+depends=('gdk-pixbuf2' 'glib2' 'libayatana-common' 'libnotify' 'librda')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "ayatana-indicator-power_26.6.0.orig.tar.gz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-power/ayatana-indicator-power_26.6.0.orig.tar.gz"
+  "ayatana-indicator-power_26.6.0-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-power/ayatana-indicator-power_26.6.0-2.debian.tar.xz"
+)
+sha256sums=('d2b4587db8e9b895c67d3153915ced31d3feaa2f2338ab2a890ba44aa5f58ffd' 'a99ca29e7b528cc1ddd725bf3001ce918a38ee5cb5b809cfb0c3ca66f9248a61')
+
+_extractdir='ayatana-indicator-power-26.6.0'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/1002_flashlight-camera-hal-backend.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

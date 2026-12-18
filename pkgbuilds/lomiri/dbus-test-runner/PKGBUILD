@@ -1,0 +1,46 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package dbus-test-runner (19.04.0-2) + local fixes.
+pkgname=dbus-test-runner
+pkgver=19.04.0
+pkgrel=1
+pkgdesc="DBus test runner"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/dbus-test-runner"
+license=('custom')
+depends=('dbus' 'dbus-glib' 'glib2')
+makedepends=('autoconf' 'automake' 'base-devel' 'gettext' 'libtool' 'pkgconf')
+source=(
+  "dbus-test-runner_19.04.0.orig.tar.gz::https://deb.debian.org/debian/pool/main/d/dbus-test-runner/dbus-test-runner_19.04.0.orig.tar.gz"
+  "dbus-test-runner_19.04.0-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/d/dbus-test-runner/dbus-test-runner_19.04.0-2.debian.tar.xz"
+)
+sha256sums=('645a32fbd909baf2c01438f0cbda29dc9cd01a7aba5504c45610d88e8a57cb76' '61c1ddd327cb8db4c9b3974df03eaab5f9e027cb6a64867a3e16892487af5048')
+
+_extractdir='dbus-test-runner-19.04.0'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/replace-deprecated-functions.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0001_spelling-error.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1001_disable_test-libdbustest-mock.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/build-Remove-unused-dbus-glib-build-dependency.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  autoreconf -fi
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+  make -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  make DESTDIR="$pkgdir" install
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

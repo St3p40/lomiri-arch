@@ -1,0 +1,27 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Part of the UnityX stack for Arch Linux; see pkgbuilds/README.md.
+pkgname=unityx-power-manager
+pkgver=1.27.0
+pkgrel=1
+pkgdesc="Power manager for UnityX"
+arch=('x86_64')
+url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
+license=('GPL-2.0-or-later')
+depends=('at-spi2-core' 'cairo' 'dbus' 'dbus-glib' 'gdk-pixbuf2' 'glib2' 'gtk3' 'harfbuzz' 'libcanberra' 'libnotify' 'libsecret' 'libx11' 'libxext' 'libxrandr' 'pango' 'polkit' 'upower' 'zlib')
+makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'gettext' 'intltool')
+source=("unityx-power-manager::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/unityx-power-manager.git#commit=1a65f4827a08812c67fd35e9671d5f3d2d74d1db")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/unityx-power-manager"
+  if [[ ! -x ./configure ]]; then
+    NOCONFIGURE=1 ./autogen.sh 2>/dev/null || autoreconf -fi
+  fi
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+  make -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/unityx-power-manager"
+  make DESTDIR="$pkgdir" install
+}

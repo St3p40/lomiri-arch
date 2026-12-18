@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="com.lomiri.keyboard.maliit" path="/com/lomiri/keyboard/maliit/">
+    <key name="enabled-languages" type="as"><default>['en']</default></key>
+    <key name="active-language" type="s"><default>'en'</default></key>
+    <key name="plugin-paths" type="as"><default>[]</default></key>
+    <key name="disable-height" type="b"><default>false</default></key>
+    <key name="key-press-feedback" type="b"><default>true</default></key>
+    <key name="spell-checking" type="b"><default>true</default></key>
+    <key name="auto-capitalization" type="b"><default>true</default></key>
+    <key name="auto-completion" type="b"><default>true</default></key>
+    <key name="double-space-full-stop" type="b"><default>true</default></key>
+    <key name="enable-magnifier" type="b"><default>false</default></key>
+    <key name="key-press-haptic-feedback" type="b"><default>true</default></key>
+    <key name="opacity" type="d"><default>0.8</default></key>
+    <key name="predictive-text" type="b"><default>true</default></key>
+    <key name="theme" type="s"><default>'Ambiance'</default></key>
+    <key name="enabled-spell-checking-languages" type="as"><default>[]</default></key>
+  </schema>
+</schemalist>

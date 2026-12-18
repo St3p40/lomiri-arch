@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-content-hub (2.2.3-4) + local fixes.
+pkgname=lomiri-content-hub
+pkgver=2.2.3
+pkgrel=1
+pkgdesc="Lomiri content hub"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-content-hub"
+license=('custom')
+depends=('apparmor' 'gdk-pixbuf2' 'glib2' 'gsettings-qt' 'libgcc' 'libnotify' 'libstdc++' 'lomiri-api' 'lomiri-app-launch' 'lomiri-download-manager' 'qt5-base' 'qt5-declarative')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-content-hub_2.2.3.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-content-hub/lomiri-content-hub_2.2.3.orig.tar.bz2"
+  "lomiri-content-hub_2.2.3-4.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-content-hub/lomiri-content-hub_2.2.3-4.debian.tar.xz"
+  "arch-fixes.patch"
+)
+sha256sums=('7f0a2fb50732b22805384e8ae5ba9ecdad8cc9ff6cdb48cf2a1ea90a2199b164' 'fea7c0922a210a5d5fae5aaff61497bd8d881c6d4d0e35fc8ffe55aed2179bbd' 'e1ff82f6e4482bc3e49dfcbd6a637f71540eafdecf4603f6f0929396898f0e61')
+
+_extractdir='lomiri-content-hub-2.2.3'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  patch -Np1 -i "$srcdir/arch-fixes.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

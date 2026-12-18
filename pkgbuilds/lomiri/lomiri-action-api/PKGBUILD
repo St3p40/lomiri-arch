@@ -1,0 +1,50 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-action-api (1.2.2-1) + local fixes.
+pkgname=lomiri-action-api
+pkgver=1.2.2
+pkgrel=1
+pkgdesc="Lomiri action API"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-action-api"
+license=('custom')
+depends=('glib2' 'libgcc' 'libstdc++' 'qt5-base' 'qt5-declarative')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-action-api_1.2.2.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-action-api/lomiri-action-api_1.2.2.orig.tar.bz2"
+  "lomiri-action-api_1.2.2-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-action-api/lomiri-action-api_1.2.2-1.debian.tar.xz"
+)
+sha256sums=('5737b8065235c647c053118af3c769194accd80bbfa9333783551d8da7b7c3bc' '98b1ac770b0786fae123a20cdb34d7bad7de1cc764baf92986f17ee02b0b2fa9')
+
+_extractdir='lomiri-action-api-1.2.2'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/1001_typo-fixes.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    -Duse_libhud2=OFF
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

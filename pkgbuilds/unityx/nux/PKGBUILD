@@ -1,0 +1,27 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Part of the UnityX stack for Arch Linux; see pkgbuilds/README.md.
+pkgname=nux
+pkgver=4.0.8
+pkgrel=1
+pkgdesc="Nux 4.0.8 (UnityX toolkit)"
+arch=('x86_64')
+url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
+license=('GPL-3.0-or-later')
+depends=('cairo' 'gdk-pixbuf2' 'glib2' 'glu' 'harfbuzz' 'libgcc' 'libglvnd' 'libibus' 'libpng' 'libsigc++' 'libstdc++' 'libx11' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxinerama' 'libxxf86vm' 'pango' 'pciutils' 'pcre')
+makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'gettext')
+source=("nux::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/nux.git#commit=a1cd0bd379000ab8aa159aec48dfae87edb6ad9f")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/nux"
+  if [[ ! -x ./configure ]]; then
+    NOCONFIGURE=1 ./autogen.sh 2>/dev/null || autoreconf -fi
+  fi
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+  make -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/nux"
+  make DESTDIR="$pkgdir" install
+}

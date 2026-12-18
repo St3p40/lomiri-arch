@@ -1,0 +1,53 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package ayatana-indicator-keyboard (26.6.2-2) + local fixes.
+pkgname=ayatana-indicator-keyboard
+pkgver=26.6.2
+pkgrel=1
+pkgdesc="Ayatana keyboard indicator"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/ayatana-indicator-keyboard"
+license=('custom')
+depends=('accountsservice' 'glib2' 'libayatana-common' 'libx11' 'libxkbcommon' 'libxklavier' 'systemd-libs')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "ayatana-indicator-keyboard_26.6.2.orig.tar.gz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-keyboard/ayatana-indicator-keyboard_26.6.2.orig.tar.gz"
+  "ayatana-indicator-keyboard_26.6.2-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-keyboard/ayatana-indicator-keyboard_26.6.2-2.debian.tar.xz"
+  "arch-fixes.patch"
+)
+sha256sums=('0b773944a269d2d457665f5a690f1d817db743e7a1275c8f0ae8a6b9c47ee776' '72ac6918824d1b7ff6febffbef988e03d106c7350df115a333bb5053f98d80b9' '59874304669ae1aa1665942e1ad12b09dfdc6bb24d38d3ba4db8c54d27804f74')
+
+_extractdir='ayatana-indicator-keyboard-26.6.2'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/0001-Try-to-place-the-indicator-in-the-leftmost-position-.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1001_src-keyboard-lomiri.c-Show-OSK-layouts-also-if-no-ha.patch"
+  patch -Np1 -i "$srcdir/arch-fixes.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

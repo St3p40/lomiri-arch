@@ -1,0 +1,48 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package lomiri-sounds (25.01-2) + local fixes.
+pkgname=lomiri-sounds
+pkgver=25.01
+pkgrel=1
+pkgdesc="Lomiri sound theme"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/lomiri-sounds"
+license=('custom')
+depends=()
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "lomiri-sounds_25.01.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-sounds/lomiri-sounds_25.01.orig.tar.bz2"
+  "lomiri-sounds_25.01-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-sounds/lomiri-sounds_25.01-2.debian.tar.xz"
+)
+sha256sums=('e0fef6efacac9f7af66f483bd68506e8706e7302912928e786ba6a604ea9db90' '2a0b5c96d34c0268198cebb6109e49aeedc61be428149ab0c0bfcb9e3a50078d')
+
+_extractdir='lomiri-sounds-25.01'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

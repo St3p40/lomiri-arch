@@ -1,0 +1,48 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package libusermetrics (1.4.2-2) + local fixes.
+pkgname=libusermetrics
+pkgver=1.4.2
+pkgrel=1
+pkgdesc="Lomiri user metrics"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/libusermetrics"
+license=('custom')
+depends=('apparmor' 'glib2' 'gsettings-qt' 'libgcc' 'libstdc++' 'qt5-base' 'qt5-declarative' 'qt5-xmlpatterns')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "libusermetrics_1.4.2.orig.tar.bz2::https://deb.debian.org/debian/pool/main/libu/libusermetrics/libusermetrics_1.4.2.orig.tar.bz2"
+  "libusermetrics_1.4.2-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/libu/libusermetrics/libusermetrics_1.4.2-2.debian.tar.xz"
+)
+sha256sums=('f6cbb94fb043309365421d269df328d4e6e300af92b45fe485fb10e940a2b9f5' 'c65b6f73d98a131488fe21c01f849b8c52980bf365b02e25bda287a1b1d23cdf')
+
+_extractdir='libusermetrics-1.4.2'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    -DENABLE_CLICK=OFF
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

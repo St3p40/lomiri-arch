@@ -1,0 +1,30 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Part of the UnityX stack for Arch Linux; see pkgbuilds/README.md.
+pkgname=gsettings-ubuntu-schemas
+pkgver=0.0.7
+pkgrel=1
+pkgdesc="Ubuntu GSettings schemas"
+arch=('x86_64')
+url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
+license=('GPL-3.0-or-later')
+depends=()
+makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'gettext')
+source=("gus.tar.gz")
+sha256sums=('a4a1c328f73e82b5ef69293c7e051fb37c25184cc5cb52e7b7a96f5a9de5b3fc')
+noextract=("gus.tar.gz")
+
+build() {
+  mkdir -p src
+  tar -xzf "$srcdir/gus.tar.gz" -C src
+  cd src
+  if [[ ! -x ./configure ]]; then
+    NOCONFIGURE=1 ./autogen.sh 2>/dev/null || autoreconf -fi
+  fi
+  ./configure --prefix=/usr --libdir=/usr/lib
+  make -j"$(nproc)"
+}
+
+package() {
+  cd src
+  make DESTDIR="$pkgdir" install
+}

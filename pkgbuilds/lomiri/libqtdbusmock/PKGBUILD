@@ -1,0 +1,48 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package libqtdbusmock (0.10.0-3) + local fixes.
+pkgname=libqtdbusmock
+pkgver=0.10.0
+pkgrel=1
+pkgdesc="Qt DBus mock library"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/libqtdbusmock"
+license=('custom')
+depends=('libgcc' 'libqtdbustest' 'libstdc++' 'qt5-base')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "libqtdbusmock_0.10.0.orig.tar.bz2::https://deb.debian.org/debian/pool/main/libq/libqtdbusmock/libqtdbusmock_0.10.0.orig.tar.bz2"
+  "libqtdbusmock_0.10.0-3.debian.tar.xz::https://deb.debian.org/debian/pool/main/libq/libqtdbusmock/libqtdbusmock_0.10.0-3.debian.tar.xz"
+)
+sha256sums=('e97f6eeed7099e7465d5c258da957ca5242c55d7f5b385140957d37d4b920fb0' '249e2f9e26c277c647e432491ba8f5def0ab42e5af0e4a89418191c9aa5a1ba1')
+
+_extractdir='libqtdbusmock-0.10.0'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+  # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
+  if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
+    install -d "$pkgdir/usr/lib/qt"
+    cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
+    rm -rf "$pkgdir/usr/lib/qt5"
+  fi
+}

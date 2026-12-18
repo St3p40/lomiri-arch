@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lomiri for Arch Linux — pacman repository</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2.5rem 1rem 4rem;
+    font-family: "Ubuntu", "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(1200px 700px at 85% -10%, #5b2146 0%, #2b1024 45%, #190b15 100%);
+    color: #f3eef2; min-height: 100vh; line-height: 1.55;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-weight: 300; font-size: 2.3rem; margin: 0 0 .25rem; }
+  h1 span { color: #f08c00; }
+  .sub { color: #c9b6c4; margin: 0 0 2rem; }
+  .card {
+    background: rgba(24, 24, 28, .82); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px; padding: 1.1rem 1.35rem; margin: 0 0 1.1rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  h2 { font-weight: 400; font-size: 1.15rem; margin: 0 0 .7rem; color: #f08c00; }
+  code, pre { font-family: "Ubuntu Mono", ui-monospace, Consolas, monospace; }
+  pre {
+    background: #111114; border-radius: 6px; padding: .8rem 1rem;
+    overflow-x: auto; margin: .5rem 0 .25rem; border: 1px solid rgba(255,255,255,.06);
+    font-size: .9rem;
+  }
+  code { color: #f3eef2; }
+  a { color: #f5a623; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  td { padding: .35rem .5rem .35rem 0; vertical-align: top; }
+  td:first-child { white-space: nowrap; color: #c9b6c4; }
+  .badge { display: inline-block; padding: .05rem .55rem; border-radius: 99px; background: #f08c0022; color: #f5a623; border: 1px solid #f08c0044; font-size: .8rem; margin-right: .35rem; }
+  small { color: #9d8a98; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lomiri <span>for Arch Linux</span></h1>
+  <p class="sub"><b style="color:#ff5c5c">⚠ UNSTABLE builds</b> — Pacman repositories for Lomiri (UBports) and UnityX.
+  Built from development/unstable sources (Mir 2.28, qtmir 0.8.0, lomiri 0.6.2, Ayatana indicators, Suru icons, …);
+  not production-ready — expect breakage.</p>
+
+  <div class="card">
+    <h2>Setup</h2>
+    <p>Add to <code>/etc/pacman.conf</code>:</p>
+<pre>[lomiri]
+SigLevel = Optional TrustAll
+Server = https://st3p40.win/lomiri-arch/lomiri
+
+[unityx]
+SigLevel = Optional TrustAll
+Server = https://st3p40.win/lomiri-arch/unityx</pre>
+    <small><code>https://st3p40.github.io/lomiri-arch/…</code> redirects here (GitHub Pages custom domain).</small>
+  </div>
+
+  <div class="card">
+    <h2>Install</h2>
+<pre>sudo pacman -Sy
+sudo pacman -S --needed $(pacman -Slq lomiri)   # Lomiri stack
+sudo pacman -S --needed $(pacman -Slq unityx)   # UnityX stack</pre>
+    <p><span class="badge">Lomiri</span> 62 packages · <span class="badge">UNSTABLE</span> &nbsp; <span class="badge">UnityX</span> 13 packages · <span class="badge">UNSTABLE</span></p>
+    <small>After installation, choose the <b>Lomiri</b> Wayland session in SDDM. These are unstable/development builds: use at your own risk.</small>
+  </div>
+
+  <div class="card">
+    <h2>Sources / PKGBUILDs</h2>
+    <p>Every binary package has a matching <a href="https://github.com/St3p40/lomiri-arch/tree/main/pkgbuilds">PKGBUILD</a> with source URLs, SHA-256 checksums, Debian/upstream patches and local fixes (<code>arch-fixes.patch</code>) — 62 Lomiri + 13 UnityX packages. Build instructions: <a href="https://github.com/St3p40/lomiri-arch/blob/main/pkgbuilds/README.md">pkgbuilds/README.md</a>.</p>
+    <small>Generated from the actual build trees; unstable/development snapshots. Licences are not audited (see upstream sources).</small>
+  </div>
+
+  <div class="card">
+    <h2>Repositories</h2>
+    <table>
+      <tr><td>Lomiri</td><td><a href="lomiri/">lomiri/</a> — <a href="lomiri/lomiri.db.tar.gz">lomiri.db</a>, <a href="lomiri/lomiri.files.tar.gz">lomiri.files</a></td></tr>
+      <tr><td>UnityX</td><td><a href="unityx/">unityx/</a> — <a href="unityx/unityx.db.tar.gz">unityx.db</a>, <a href="unityx/unityx.files.tar.gz">unityx.files</a></td></tr>
+      <tr><td>GitHub</td><td><a href="https://github.com/St3p40/lomiri-arch">St3p40/lomiri-arch</a></td></tr>
+    </table>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+# Maintainer: Stepan <sguralmen@gmail.com>
+# UNSTABLE build. Generated from the local build tree; see pkgbuilds/README.md.
+# Source: Debian/Ubuntu package mir (2.28.0-4) + local fixes.
+pkgname=mir
+pkgver=2.28.0
+pkgrel=1
+pkgdesc="Mir display server (Lomiri compatible)"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu/+source/mir"
+license=('custom')
+depends=('apparmor' 'boost-libs' 'egl-wayland' 'freetype2' 'glib2' 'libdisplay-info' 'libdrm' 'libepoxy' 'libgcc' 'libglvnd' 'libinput' 'libstdc++' 'libx11' 'libxcb' 'libxcursor' 'libxkbcommon' 'libxkbcommon-x11' 'libxml++-5.0' 'lttng-ust' 'mesa' 'pixman' 'systemd-libs' 'util-linux-libs' 'wayland' 'yaml-cpp')
+makedepends=('base-devel' 'cmake' 'git')
+source=(
+  "mir_2.28.0.orig.tar.xz::https://deb.debian.org/debian/pool/main/m/mir/mir_2.28.0.orig.tar.xz"
+  "mir_2.28.0-4.debian.tar.xz::https://deb.debian.org/debian/pool/main/m/mir/mir_2.28.0-4.debian.tar.xz"
+)
+sha256sums=('6b457b133f98cc4f56da45dc7716a8a4d4841288e670db57e743e6a3d4187b31' '638f21b4a01e2b837ab4f3ca3c5c81e2143ec7f1a65856a081c935a25e05f2a2')
+
+_extractdir='mir-2.28.0'
+
+prepare() {
+  cd "$srcdir/$_extractdir"
+  # Debian patch series
+  patch -N -p1 -i "$srcdir/debian/patches/0001_miral-basic-window-manager-only-constrain-resize-of-a-window-if-needed.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0002_googletest_1.18.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0003_tests-drop-incorrectly-brought.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/0004_tests-also-undo-fixture-changes.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2002_dont-dpkg-gensymbols-by-upstream.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1003_cross.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2003_ignore-package-abi-test.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2004_python_to_python3.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/2005_skip-check-miroil-symbols.patch"
+  patch -N -p1 -i "$srcdir/debian/patches/1006_libxml++5.patch"
+}
+
+build() {
+  cd "$srcdir/$_extractdir"
+  cmake -S . -B build \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
+    -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
+    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    -DMIR_ENABLE_TESTS=OFF -DMIR_USE_LD=ld
+  cmake --build build -j"$(nproc)"
+}
+
+package() {
+  cd "$srcdir/$_extractdir"
+  DESTDIR="$pkgdir" cmake --install build
+}

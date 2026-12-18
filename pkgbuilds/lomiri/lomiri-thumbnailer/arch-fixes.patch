@@ -1,0 +1,13 @@
+--- a/tests/qml/CMakeLists.txt
++++ b/tests/qml/CMakeLists.txt
+@@ -9,8 +9,8 @@
+ )
+ add_dependencies(qml_test thumbnailer-service LomiriThumbnailer-qml)
+ 
+-if (${CMAKE_LIBRARY_ARCHITECTURE} STREQUAL "powerpc-linux-gnu"
+-    OR ${CMAKE_LIBRARY_ARCHITECTURE} STREQUAL "s390x-linux-gnu")
++if ("${CMAKE_LIBRARY_ARCHITECTURE}" STREQUAL "powerpc-linux-gnu"
++    OR "${CMAKE_LIBRARY_ARCHITECTURE}" STREQUAL "s390x-linux-gnu")
+     message("Skipping qml test for ${CMAKE_LIBRARY_ARCHITECTURE}")
+ else()
+     add_test(qml qml_test -import ${CMAKE_BINARY_DIR}/plugins)
