@@ -42,7 +42,7 @@ build() {
     -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
     -DBUILD_TESTING=OFF -DENABLE_TESTS=OFF -DDISABLE_TESTS=ON \
     -DENABLE_DOC=OFF -DENABLE_COVERAGE=OFF -DWerror=OFF -DENABLE_WERROR=OFF \
-    -DCMAKE_CXX_FLAGS="-Wno-error" \
+    -DCMAKE_CXX_FLAGS="-Wno-error -Wno-error=switch" \
     -DMIR_ENABLE_TESTS=OFF -DMIR_USE_LD=ld
   cmake --build build -j"$(nproc)"
 }
