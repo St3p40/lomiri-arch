@@ -17,13 +17,21 @@ build() {
   if [[ ! -x ./configure ]]; then
     NOCONFIGURE=1 ./autogen.sh 2>/dev/null || autoreconf -fi
   fi
-  ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-nls
+  ./configure --prefix=/usr --sbindir=/usr/bin --libdir=/usr/lib --disable-static --disable-nls
   make -j"$(nproc)"
 }
 
 package() {
   cd "$srcdir/unityx-power-manager"
   make DESTDIR="$pkgdir" install
+  # Arch ships /usr/sbin as a symlink to /usr/bin; keep helpers in /usr/bin
+  # and never ship a real /usr/sbin directory entry (conflicts with filesystem).
+  if [[ -d "$pkgdir/usr/sbin" ]]; then
+    install -d "$pkgdir/usr/bin"
+    cp -a "$pkgdir/usr/sbin/." "$pkgdir/usr/bin/"
+    rm -rf "$pkgdir/usr/sbin"
+  fi
+  sed -i 's|/usr/sbin/|/usr/bin/|g' "$pkgdir/usr/share/polkit-1/actions/org.unityd.UnityX.power.policy" 2>/dev/null || true
   # Install upstream license/copyright texts
   if [[ -f "$srcdir/debian/copyright" ]]; then
     install -Dm644 "$srcdir/debian/copyright" "$pkgdir/usr/share/licenses/$pkgname/debian-copyright"

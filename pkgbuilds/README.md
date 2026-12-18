@@ -37,6 +37,8 @@ Debian patch series in `prepare()`, then applies `arch-fixes.patch` if present. 
 | `persistent-cache-cpp` | do not build tests |
 | `qtmir` | fix assert when unminimizing; crop GTK client-side shadow margins in `MirSurfaceItem` (`mirsurfaceitem.cpp`); link Freetype/HarfBuzz for `qpa-mirserver` |
 
+`repowerd` additionally relocates installed helper binaries and the systemd unit path from `/usr/sbin` to
+`/usr/bin` in `package()`, because `filesystem` owns `/usr/sbin` as a symlink to `/usr/bin`.
 Packages without a patch build from the unmodified Debian source.
 
 **AUR-derived packages** (`qt5-feedback`, `qt5-pim-git`, `qt5-systems`, `telepathy-farstream`,
@@ -85,8 +87,12 @@ symlink was replaced with a real generated PNG (`lomiri-default-background.png`,
   `-Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion`
   for legacy C code.
 - `unity-settings-daemon`: `--disable-fcitx` and disables an `act_user_set_input_sources()` call missing from
-  current accountsservice; `unityx-power-manager`: `--disable-nls`; `plotinus`, `geonames`, `unityx`: CMake 4
-  policy minimum `3.5`.
+  current accountsservice; `unityx-power-manager`: `--disable-nls` and `--sbindir=/usr/bin`; `plotinus`,
+  `geonames`, `unityx`: CMake 4 policy minimum `3.5`.
+- `repowerd` and `unityx-power-manager`: Arch ships `/usr/sbin` as a symlink to `/usr/bin`, so packages must not
+  contain a real `/usr/sbin` directory entry (it conflicts with `filesystem` in a clean container/chroot).
+  `repowerd` moves its installed helpers to `/usr/bin` and rewrites the systemd unit path; `unityx-power-manager`
+  installs/compiles the backlight helper under `/usr/bin` (policy and binary paths follow `--sbindir`).
 
 ### Provenance of vendored sources
 

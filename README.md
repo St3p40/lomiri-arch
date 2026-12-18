@@ -109,7 +109,10 @@ dependencies: the rebuilt packages carry `%DEPENDS%` in `.PKGINFO` matching thei
   `unity-control-center` carries `ucc-goa.patch` (compatibility shim for GNOME Online Accounts ≥ 3.46 async
   account dialogs), a `<glib/gstdio.h>` include, a removed GTK accel-mode enum workaround, `--disable-fcitx`, and
   relaxes three legacy C warnings from errors; `unity-settings-daemon` uses `--disable-fcitx` and drops an
-  accountsservice call not present in current releases; `unityx-power-manager` is built with `--disable-nls`.
+  accountsservice call not present in current releases; `unityx-power-manager` is built with `--disable-nls`
+  and `--sbindir=/usr/bin`. `repowerd` and `unityx-power-manager` install their helper binaries in `/usr/bin`
+  (updating service/policy paths) instead of shipping a `/usr/sbin` directory entry, which conflicts with the
+  `/usr/sbin -> /usr/bin` symlink owned by the `filesystem` package in a clean container/chroot.
 - **Build status of this revision:** **77/77 packages rebuilt with `makepkg`** — all 62 Lomiri packages and all
   15 UnityX packages (`dee` and `libunity` are new dependencies; `nux`, `unityx` and `unity-control-center`
   were fixed for current GCC/Boost/CMake 4 and for GNOME Online Accounts 3.58). Packages carry `.BUILDINFO`,

@@ -44,6 +44,17 @@ build() {
 package() {
   cd "$srcdir/$_extractdir"
   DESTDIR="$pkgdir" cmake --install build
+  # Arch ships /usr/sbin as a symlink to /usr/bin; keep helper binaries in
+  # /usr/bin and do not add a real /usr/sbin directory entry to the package
+  # (that conflicts with the filesystem package in a clean chroot/container).
+  if [[ -d "$pkgdir/usr/sbin" ]]; then
+    install -d "$pkgdir/usr/bin"
+    cp -a "$pkgdir/usr/sbin/." "$pkgdir/usr/bin/"
+    rm -rf "$pkgdir/usr/sbin"
+    if [[ -f "$pkgdir/usr/lib/systemd/system/repowerd.service" ]]; then
+      sed -i 's|/usr/sbin/|/usr/bin/|g' "$pkgdir/usr/lib/systemd/system/repowerd.service"
+    fi
+  fi
   # Arch Qt5 uses /usr/lib/qt/{qml,plugins}; upstream installs to /usr/lib/qt5/
   if [[ -d "$pkgdir/usr/lib/qt5" ]]; then
     install -d "$pkgdir/usr/lib/qt"
