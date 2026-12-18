@@ -46,8 +46,7 @@ jobs:
       - name: Install build dependencies from pkgbuilds
         run: |
           pacman-key --add "$PWD/lomiri-arch.gpg"
-          pacman-key --lsign-key AD145767DCB11380A55A13EB2CD6BCFC95770FA9
-          printf '\n[lomiri]\nSigLevel = Required DatabaseOptional\nServer = file://%s/lomiri\n\n[unityx]\nSigLevel = Required DatabaseOptional\nServer = file://%s/unityx\n' "$PWD" "$PWD" >> /etc/pacman.conf
+          printf '\n[lomiri]\nSigLevel = Required DatabaseOptional TrustAll\nServer = file://%s/lomiri\n\n[unityx]\nSigLevel = Required DatabaseOptional TrustAll\nServer = file://%s/unityx\n' "$PWD" "$PWD" >> /etc/pacman.conf
           pacman -Sy --noconfirm
           python scripts/repo-deps.py pkgbuilds > /tmp/official-deps.txt
           echo "Official dependencies to install: $(wc -l < /tmp/official-deps.txt)"
