@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: 'Commit rebuilt packages and databases back to main'
+        description: 'Commit rebuilt packages and databases back to main (requires GPG_PRIVATE_KEY)'
         type: boolean
         default: false
   schedule:
@@ -25,6 +25,7 @@ permissions:
   contents: write
 
 env:
+  PACKAGER: Stepan <sguralmen@gmail.com>
   GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
   GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
   GPGKEY: ${{ vars.GPGKEY }}
@@ -32,27 +33,33 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     container:
       image: archlinux:base-devel
     steps:
-      - name: Install git and namcap
-        run: pacman -Syu --noconfirm --needed git namcap
+      - name: Install git, namcap and python
+        run: pacman -Syu --noconfirm --needed git namcap python
 
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Register current repo packages as build dependencies
+      - name: Install build dependencies from pkgbuilds
         run: |
-          printf '\n[lomiri-local]\nSigLevel = Optional TrustAll\nServer = file://%s/lomiri\n\n[unityx-local]\nSigLevel = Optional TrustAll\nServer = file://%s/unityx\n' "$PWD" "$PWD" >> /etc/pacman.conf
+          printf '\n[lomiri]\nSigLevel = Optional TrustAll\nServer = file://%s/lomiri\n\n[unityx]\nSigLevel = Optional TrustAll\nServer = file://%s/unityx\n' "$PWD" "$PWD" >> /etc/pacman.conf
           pacman -Sy --noconfirm
-          pacman -S --needed --noconfirm $(pacman -Slq lomiri-local) $(pacman -Slq unityx-local)
+          python scripts/repo-deps.py pkgbuilds > /tmp/official-deps.txt
+          echo "Official dependencies to install: $(wc -l < /tmp/official-deps.txt)"
+          pacman -S --needed --noconfirm $(cat /tmp/official-deps.txt)
+          pacman -S --needed --noconfirm vala gobject-introspection gtk-doc intltool gnome-common doxygen qt5-tools python-lxml python-dbus python-gobject
+          echo "Installing current repository packages (build/runtime dependencies)"
+          pacman -S --noconfirm $(pacman -Slq lomiri | sed 's|^|lomiri/|') $(pacman -Slq unityx | sed 's|^|unityx/|')
 
       - name: Build all packages with makepkg
         run: |
           useradd -m builder
           chown -R builder:builder .
           WORKDIR="$PWD"
-          su -s /bin/bash builder -c "cd '$WORKDIR' && scripts/build-all.sh '$WORKDIR/built'"
+          su -s /bin/bash builder -c "cd '$WORKDIR' && PACKAGER='$PACKAGER' bash scripts/build-all.sh '$WORKDIR/built'"
 
       - name: namcap report
         if: always()
@@ -66,30 +73,28 @@ jobs:
           } > namcap-report.txt 2>&1
           cat namcap-report.txt
 
-      - name: Assemble Pages tree and repo databases
+      - name: Assemble Pages tree
         run: |
           rm -rf pages
           mkdir -p pages/lomiri pages/unityx
-          cp -a .nojekyll index.html README.md pkgbuilds pages/
+          cp -a .nojekyll index.html README.md LICENSE lomiri-arch.gpg pkgbuilds pages/
           cp built/lomiri/*.pkg.tar.zst pages/lomiri/
           cp built/unityx/*.pkg.tar.zst pages/unityx/
-          ( cd pages/lomiri && repo-add lomiri.db.tar.gz *.pkg.tar.zst >/dev/null )
-          ( cd pages/unityx && repo-add unityx.db.tar.gz *.pkg.tar.zst >/dev/null )
-          for d in pages/lomiri pages/unityx; do
-            n="$(basename "$d")"
-            cp -f "$d/$n.db.tar.gz" "$d/$n.db"
-            cp -f "$d/$n.files.tar.gz" "$d/$n.files"
-            rm -f "$d"/*.old
-          done
-          find pages -name '*.sig' -delete
+
+      - name: Generate databases (unsigned artifact)
+        if: env.GPG_PRIVATE_KEY == ''
+        run: |
+          bash scripts/make-db.sh pages/lomiri
+          bash scripts/make-db.sh pages/unityx
 
       - name: Sign packages and databases
         if: env.GPG_PRIVATE_KEY != ''
         run: |
           printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
           KEYID="${GPGKEY:-$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/{print $10; exit}')}"
+          echo "Signing key: $KEYID"
           for d in pages/lomiri pages/unityx; do
-            GPGKEY="$KEYID" scripts/sign-repo.sh "$d"
+            GPGKEY="$KEYID" bash scripts/sign-repo.sh "$d"
           done
 
       - name: Upload built repository artifact
@@ -107,9 +112,16 @@ jobs:
           path: namcap-report.txt
           if-no-files-found: warn
 
+      - name: Refuse unsigned or non-main deploy
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy && (env.GPG_PRIVATE_KEY == '' || github.ref != 'refs/heads/main')
+        run: |
+          echo "Deploy refused: manual dispatch with deploy=true requires ref refs/heads/main and GPG_PRIVATE_KEY secret (ref=${{ github.ref }})." >&2
+          exit 1
+
       - name: Commit rebuilt packages to main
         if: github.event_name == 'workflow_dispatch' && inputs.deploy
         run: |
+          git config --global --add safe.directory "$PWD"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           rm -rf lomiri unityx
