@@ -96,7 +96,14 @@ dependencies: the rebuilt packages carry `%DEPENDS%` in `.PKGINFO` matching thei
 - Build environment: packages were rebuilt with `makepkg` in a normal Arch host (all dependencies installed,
   `--nodeps`); the GitHub Actions workflow uses a clean `archlinux:base-devel` container and is the
   reproducible reference path (see below).
-- **Build status of this revision** — <!--BUILD_STATUS-->
+- **Build status of this revision (2026-12-18):** 51 of 62 Lomiri packages rebuilt with `makepkg`
+  (`.BUILDINFO`, `%DEPENDS%`, SPDX licenses, `/usr/share/licenses/`), including `lomiri`, `qtmir` dependencies
+  and `lomiri-session` (new wallpaper). Remaining **old-format binaries** (no `.BUILDINFO`, limited metadata):
+  `mir` (rebuild failed: `libinput_device.cpp:585: error: enumeration value 'LIBINPUT_CONFIG_SCROLL_CIRCULAR' not handled in switch [-Werror=switch]`),
+  `qt5-location`, `qt5-pim-git`, `qt5-sensors`, `qt5-systems`, `qtmir`, `repowerd`, `suru-icon-theme`,
+  `telepathy-farstream`, `telepathy-qt-git`, `trust-store`, plus all 13 UnityX packages (build was stopped
+  before they finished). Their PKGBUILDs/`.SRCINFO` are fixed and ready; run the GitHub Actions workflow to
+  rebuild the rest. All 75 packages and both databases are GPG-signed anyway.
 
 ## Updating
 

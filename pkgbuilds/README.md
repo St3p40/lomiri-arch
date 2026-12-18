@@ -102,7 +102,13 @@ Notes / current limitations:
   output to adjust. (Mapping Debian `Depends:` to Arch package names was not automated.)
 - `license=(...)` was extracted from `debian/copyright` for the 52 Debian-built packages and set manually
   for AUR/UnityX packages; verify before redistribution.
-- Current binaries in `../lomiri` / `../unityx`: <!--BUILD_STATUS_PB-->
+- Current binaries in `../lomiri` / `../unityx`: 51/62 Lomiri packages rebuilt with `makepkg` on
+  2026-12-18 (including `click`, after restricting its build to `lib/click`). Not yet rebuilt: `mir`
+  (failed: `-Werror=switch` on `LIBINPUT_CONFIG_SCROLL_CIRCULAR` in `libinput_device.cpp`; add
+  `-Wno-error=switch` to fix), `qt5-location`, `qt5-pim-git`, `qt5-sensors`, `qt5-systems`, `qtmir`,
+  `repowerd`, `suru-icon-theme`, `telepathy-farstream`, `telepathy-qt-git`, `trust-store`, and all 13
+  UnityX packages (build loop was stopped at `qt5-location`). Old binaries remain in place for those and
+  keep their old metadata; their PKGBUILDs/`.SRCINFO` are updated. Use the Actions workflow to finish.
 - `makepkg --printsrcinfo > .SRCINFO` was run for all 75 packages (`.SRCINFO` files are committed).
 
 ## Signing the repository
