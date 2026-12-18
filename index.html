@@ -47,15 +47,19 @@
 
   <div class="card">
     <h2>Setup</h2>
-    <p>Add to <code>/etc/pacman.conf</code>:</p>
+    <p>Import the repository signing key once:</p>
+<pre>curl -O https://st3p40.win/lomiri-arch/lomiri-arch.gpg
+sudo pacman-key --add lomiri-arch.gpg
+sudo pacman-key --lsign-key AD145767DCB11380A55A13EB2CD6BCFC95770FA9</pre>
+    <p>Add to <code>/etc/pacman.conf</code> (after the official repositories):</p>
 <pre>[lomiri]
-SigLevel = Optional TrustAll
+SigLevel = Required DatabaseOptional
 Server = https://st3p40.win/lomiri-arch/lomiri
 
 [unityx]
-SigLevel = Optional TrustAll
+SigLevel = Required DatabaseOptional
 Server = https://st3p40.win/lomiri-arch/unityx</pre>
-    <small><code>https://st3p40.github.io/lomiri-arch/…</code> redirects here (GitHub Pages custom domain).</small>
+    <small>Key fingerprint <code>AD145767DCB11380A55A13EB2CD6BCFC95770FA9</code> · <a href="lomiri-arch.gpg">lomiri-arch.gpg</a>. Until the key is imported, pacman refuses this repo; temporary fallback is <code>SigLevel = Optional TrustAll</code> (no verification, not recommended). <code>https://st3p40.github.io/lomiri-arch/…</code> redirects here (GitHub Pages custom domain).</small>
   </div>
 
   <div class="card">

@@ -1,0 +1,25 @@
+# Binary package archives and databases
+*.pkg.tar.zst binary -diff
+*.pkg.tar.zst.sig binary -diff
+*.db binary -diff
+*.db.tar.gz binary -diff
+*.files binary -diff
+*.files.tar.gz binary -diff
+*.sig binary -diff
+*.gpg binary -diff
+
+# Images
+*.png binary
+*.jpg binary
+
+# Vendored source snapshots / packages
+pkgbuilds/unityx/*/*.tar.gz linguist-vendored
+pkgbuilds/unityx/*/*.tgz linguist-vendored
+pkgbuilds/lomiri/lomiri-session/*.png linguist-vendored
+
+# Keep diffs readable
+*.patch diff
+PKGBUILD text eol=lf
+.SRCINFO text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
