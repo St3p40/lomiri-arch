@@ -1,0 +1,26 @@
+pkgbase = lomiri-app-launch
+	pkgdesc = Lomiri application launcher
+	pkgver = 0.2.0
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-app-launch
+	arch = x86_64
+	license = GPL-3.0-only
+	license = LGPL-3.0-only
+	license = BSD-3-Clause
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = click
+	depends = curl
+	depends = glib2
+	depends = json-glib
+	depends = libgcc
+	depends = libstdc++
+	depends = lttng-ust
+	depends = zeitgeist
+	source = lomiri-app-launch_0.2.0.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-app-launch/lomiri-app-launch_0.2.0.orig.tar.bz2
+	source = lomiri-app-launch_0.2.0-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-app-launch/lomiri-app-launch_0.2.0-1.debian.tar.xz
+	sha256sums = 028c0dc3253906fa6267cd1f8452910a4b39c438ad51222fac878e79c368ef86
+	sha256sums = 280c9e716af4b146a1e1bf4779ee1fcb78895fe2c644ced64b655282a0710dec
+
+pkgname = lomiri-app-launch

@@ -1,0 +1,22 @@
+pkgbase = vala-panel-appmenu
+	pkgdesc = Global menu plugin (xfce4 panel) + appmenu-registrar
+	pkgver = 26.12
+	pkgrel = 1
+	url = https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = base-devel
+	makedepends = meson
+	makedepends = ninja
+	makedepends = pkgconf
+	makedepends = git
+	depends = glib2
+	depends = gtk3
+	depends = libxcb
+	depends = xcb-util-wm
+	depends = xfce4-panel
+	depends = xfconf
+	source = vala-panel-appmenu::git+https://github.com/rilian-la-te/vala-panel-appmenu.git#commit=6f06de75485d2a7abaa9f2af2f561a68859a599a
+	sha256sums = SKIP
+
+pkgname = vala-panel-appmenu

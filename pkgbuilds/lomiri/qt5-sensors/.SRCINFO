@@ -1,0 +1,19 @@
+pkgbase = qt5-sensors
+	pkgdesc = Provides access to sensor hardware and motion gesture recognition
+	pkgver = 5.15.19
+	pkgrel = 2
+	url = https://www.qt.io
+	arch = x86_64
+	groups = qt5
+	license = LGPL-3.0-only
+	license = GPL-3.0-only
+	license = GFDL-1.3-only
+	makedepends = qt5-declarative
+	makedepends = git
+	depends = qt5-base
+	optdepends = qt5-declarative: QML bindings
+	optdepends = iio-sensor-proxy: iio-sensor-proxy backend
+	source = kde-qtsensors::git+https://invent.kde.org/qt/qt/qtsensors#commit=8c6d11df60d4d783869c2d81568e3178f5ae75ce
+	sha256sums = SKIP
+
+pkgname = qt5-sensors

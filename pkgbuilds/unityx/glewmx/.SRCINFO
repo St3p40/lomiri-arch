@@ -1,0 +1,14 @@
+pkgbase = glewmx
+	pkgdesc = GLEW 1.13 MX (OpenGL Extension Wrangler for UnityX/nux)
+	pkgver = 1.13.0
+	pkgrel = 1
+	url = https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x
+	arch = x86_64
+	license = MIT
+	license = BSD-3-Clause
+	license = GPL-3.0-or-later
+	makedepends = base-devel
+	source = glew-1.13.0.tgz
+	sha256sums = aa25dc48ed84b0b64b8d41cdd42c8f40f149c37fa2ffa39cd97f42c78d128bc7
+
+pkgname = glewmx

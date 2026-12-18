@@ -1,0 +1,19 @@
+pkgbase = ayatana-indicator-session
+	pkgdesc = Ayatana session indicator
+	pkgver = 26.6.1
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/ayatana-indicator-session
+	arch = x86_64
+	license = GPL-3.0-only
+	license = GPL-2.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = glib2
+	depends = libayatana-common
+	source = ayatana-indicator-session_26.6.1.orig.tar.gz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-session/ayatana-indicator-session_26.6.1.orig.tar.gz
+	source = ayatana-indicator-session_26.6.1-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-session/ayatana-indicator-session_26.6.1-2.debian.tar.xz
+	sha256sums = 18f933c3af832e5f248fc8bf9cb568dec54c327933be10dd7136037806c4954d
+	sha256sums = 4842f9a07a0adcb16ccff030e05f00b214987d2110b7ed475d6e2421dcd229fe
+
+pkgname = ayatana-indicator-session

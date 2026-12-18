@@ -1,0 +1,20 @@
+pkgbase = libayatana-common
+	pkgdesc = Ayatana System Indicators' common API functions
+	pkgver = 0.9.11
+	pkgrel = 1
+	url = https://github.com/AyatanaIndicators/libayatana-common
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = cmake
+	makedepends = cmake-extras
+	makedepends = vala
+	makedepends = gobject-introspection
+	makedepends = intltool
+	depends = dconf
+	depends = zenity
+	depends = glibc
+	depends = glib2
+	source = libayatana-common-0.9.11.tar.gz::https://github.com/AyatanaIndicators/libayatana-common/archive/0.9.11.tar.gz
+	sha256sums = 49fce66107de4f90698311c799f2a7ebd02bf6e913b189ac765e496007ca5a61
+
+pkgname = libayatana-common

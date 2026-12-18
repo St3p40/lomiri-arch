@@ -8,20 +8,18 @@ _pkgbase=telepathy-qt5
 pkgname=$_pkgname-git
 pkgver=0.9.8.r16.g04302908
 pkgrel=1
-arch=(i686 x86_64)
+arch=(x86_64)
 url="http://telepathy.freedesktop.org/wiki/"
-license=(LGPL)
+license=('LGPL-2.1-or-later')
 provides=($_pkgbase $_pkgname)
-makedepends=(telepathy-farstream libxslt python cmake doxygen qt5-base git)
-source=(git+https://github.com/TelepathyQt/telepathy-qt.git)
-md5sums=('SKIP')
+conflicts=($_pkgbase $_pkgname)
+depends=(qt5-base telepathy-farstream)
+depends+=('glib2' 'dbus')
+makedepends=(telepathy-farstream libxslt python cmake doxygen qt5-base git pkgconf)
+source=(git+https://github.com/TelepathyQt/telepathy-qt.git#commit=043029087f7c0049a70fd6d0bf35c24c2d0f6530)
+sha256sums=('SKIP')
 validpgpkeys=('AA33B0D27868E36C151780F0FE0B6D736B1195ED') # Alexandr Akulich
 
-pkgver()
-{
-  cd $_pkgname
-  git describe --always --long | sed -E 's/telepathy-qt.//;s/([^-]*-g)/r\1/;s/-/./g;'
-}
 
 
 prepare() {
@@ -37,14 +35,11 @@ build() {
     -DDESIRED_QT_VERSION=5 \
     -DENABLE_EXAMPLES=OFF \
     -DENABLE_TESTS=OFF
-  make
-
+  make -j"$(nproc)"
 }
 
 package() {
-  pkgdesc="A library for Qt5-based Telepathy clients"
-  depends=(qt5-base telepathy-farstream)
-
   cd build
   make DESTDIR="$pkgdir" install
+  install -Dm644 ../telepathy-qt/COPYING.LGPL "$pkgdir/usr/share/licenses/$pkgname/COPYING.LGPL"
 }

@@ -1,0 +1,25 @@
+pkgbase = lomiri-action-api
+	pkgdesc = Lomiri action API
+	pkgver = 1.2.2
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-action-api
+	arch = x86_64
+	license = LGPL-3.0-only
+	license = CC-BY-SA-3.0
+	license = GPL-2.0-or-later
+	license = LGPL-2.1-only
+	license = BSD-3-Clause
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = glib2
+	depends = libgcc
+	depends = libstdc++
+	depends = qt5-base
+	depends = qt5-declarative
+	source = lomiri-action-api_1.2.2.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-action-api/lomiri-action-api_1.2.2.orig.tar.bz2
+	source = lomiri-action-api_1.2.2-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-action-api/lomiri-action-api_1.2.2-1.debian.tar.xz
+	sha256sums = 5737b8065235c647c053118af3c769194accd80bbfa9333783551d8da7b7c3bc
+	sha256sums = 98b1ac770b0786fae123a20cdb34d7bad7de1cc764baf92986f17ee02b0b2fa9
+
+pkgname = lomiri-action-api

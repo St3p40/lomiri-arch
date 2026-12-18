@@ -1,0 +1,22 @@
+pkgbase = qmenumodel
+	pkgdesc = Qt QMenuModel bindings
+	pkgver = 0.10.0
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/qmenumodel
+	arch = x86_64
+	license = LGPL-3.0-only
+	license = LGPL-2.0-or-later
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = glib2
+	depends = libgcc
+	depends = libstdc++
+	depends = qt5-base
+	depends = qt5-declarative
+	source = qmenumodel_0.10.0.orig.tar.gz::https://deb.debian.org/debian/pool/main/q/qmenumodel/qmenumodel_0.10.0.orig.tar.gz
+	source = qmenumodel_0.10.0-3.debian.tar.xz::https://deb.debian.org/debian/pool/main/q/qmenumodel/qmenumodel_0.10.0-3.debian.tar.xz
+	sha256sums = 67cc8ef2544b757afa45fdb718208d9e110e59bc262166a9a9f64a92faa8d3a0
+	sha256sums = 0d74d9f5364d6bb3ab1770194b235ad95aaaadb29aaea727eb1ab50614a31b4f
+
+pkgname = qmenumodel

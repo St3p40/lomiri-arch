@@ -1,0 +1,20 @@
+pkgbase = ayatana-indicator-messages
+	pkgdesc = Ayatana messages indicator
+	pkgver = 24.5.2
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/ayatana-indicator-messages
+	arch = x86_64
+	license = GPL-3.0-only
+	license = BSD-2-Clause
+	license = BSD-3-Clause
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = accountsservice
+	depends = glib2
+	source = ayatana-indicator-messages_24.5.2.orig.tar.gz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-messages/ayatana-indicator-messages_24.5.2.orig.tar.gz
+	source = ayatana-indicator-messages_24.5.2-3.debian.tar.xz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-messages/ayatana-indicator-messages_24.5.2-3.debian.tar.xz
+	sha256sums = a1304d2d28fde2912a91741856b2b6b2242d3b508f2666412b37a35005b3664b
+	sha256sums = 1cbbedfec6f4414775b7adb09bf687f35a61963c715ddc21cb39ea5bb34be23d
+
+pkgname = ayatana-indicator-messages

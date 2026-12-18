@@ -7,7 +7,7 @@ pkgrel=1
 pkgdesc="Lomiri shell"
 arch=('x86_64')
 url="https://launchpad.net/ubuntu/+source/lomiri"
-license=('custom')
+license=('GPL-3.0-only' 'LGPL-3.0-only' 'LGPL-2.1-only' 'GPL-2.0-or-later' 'MIT')
 depends=('apparmor' 'ayatana-indicator-bluetooth' 'ayatana-indicator-datetime' 'ayatana-indicator-display' 'ayatana-indicator-keyboard' 'ayatana-indicator-messages' 'ayatana-indicator-power' 'ayatana-indicator-session' 'ayatana-indicator-sound' 'biometryd' 'boost-libs' 'click' 'cmake-extras' 'dbus-cpp' 'dbus-test-runner' 'deviceinfo' 'farstream' 'geonames' 'glib2' 'gnome-desktop-4' 'gpsd' 'gsettings-qt' 'gst-libav' 'gst-plugins-base' 'gst-plugins-good' 'gstreamer' 'hfd-service' 'icu' 'leveldb' 'libayatana-common' 'libevdev' 'libgcc' 'liblightdm-qt5' 'libnm' 'libnotify' 'libpulse' 'libqofono' 'libqtdbusmock' 'libqtdbustest' 'librda' 'libsecret' 'libstdc++' 'libusermetrics' 'libx11' 'libxcb' 'libxi' 'libxkbcommon' 'libxml++-5.0' 'lomiri-action-api' 'lomiri-api' 'lomiri-app-launch' 'lomiri-content-hub' 'lomiri-download-manager' 'lomiri-history-service' 'lomiri-indicator-location' 'lomiri-indicator-network' 'lomiri-indicator-transfer' 'lomiri-location-service' 'lomiri-notifications' 'lomiri-schemas' 'lomiri-settings-components' 'lomiri-sounds' 'lomiri-system-settings' 'lomiri-telephony-service' 'lomiri-thumbnailer' 'lomiri-ui-extras' 'lomiri-ui-toolkit' 'lomiri-url-dispatcher' 'lttng-ust' 'mir' 'net-cpp' 'ofono' 'pam' 'persistent-cache-cpp' 'process-cpp' 'properties-cpp' 'protobuf' 'qmenumodel' 'qt5-base' 'qt5-declarative' 'qt5-feedback' 'qt5-graphicaleffects' 'qt5-location' 'qt5-multimedia' 'qt5-pim-git' 'qt5-quickcontrols' 'qt5-quickcontrols2' 'qt5-sensors' 'qt5-svg' 'qt5-systems' 'qt5-tools' 'qt5-wayland' 'qt5-xmlpatterns' 'qtmir' 'repowerd' 'suru-icon-theme' 'systemd-libs' 'telepathy-farstream' 'telepathy-mission-control' 'telepathy-qt-git' 'trust-store' 'util-linux-libs')
 makedepends=('base-devel' 'cmake' 'git')
 source=(
@@ -76,4 +76,13 @@ package() {
     cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
     rm -rf "$pkgdir/usr/lib/qt5"
   fi
+  # Install upstream license/copyright texts
+  if [[ -f "$srcdir/debian/copyright" ]]; then
+    install -Dm644 "$srcdir/debian/copyright" "$pkgdir/usr/share/licenses/$pkgname/debian-copyright"
+  fi
+  for f in COPYING COPYING.LESSER COPYING.LGPL COPYING.GPL COPYING.LIB LICENSE LICENSE.txt LICENSE.md LICENCE COPYRIGHT; do
+    if [[ -f "$f" ]]; then
+      install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/$f"
+    fi
+  done
 }

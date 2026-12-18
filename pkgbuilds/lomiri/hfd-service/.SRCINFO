@@ -1,0 +1,22 @@
+pkgbase = hfd-service
+	pkgdesc = Hardware feature detection service and Hfd QML module
+	pkgver = 0.2.4
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/hfd-service
+	arch = x86_64
+	license = GPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = deviceinfo
+	depends = libgcc
+	depends = libstdc++
+	depends = qt5-base
+	depends = qt5-feedback
+	depends = systemd-libs
+	source = hfd-service_0.2.4.orig.tar.bz2::https://deb.debian.org/debian/pool/main/h/hfd-service/hfd-service_0.2.4.orig.tar.bz2
+	source = hfd-service_0.2.4-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/h/hfd-service/hfd-service_0.2.4-2.debian.tar.xz
+	sha256sums = cbecbb855aac254fdb7718c5daebcefd0d754683d4800065b18f0210b075dcd8
+	sha256sums = 0db998654e5820c36dc21205943f866c6a864dda801bfea1ffe259095d13be03
+
+pkgname = hfd-service

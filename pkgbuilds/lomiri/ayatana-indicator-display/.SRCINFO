@@ -1,0 +1,25 @@
+pkgbase = ayatana-indicator-display
+	pkgdesc = Ayatana display indicator
+	pkgver = 26.6.0
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/ayatana-indicator-display
+	arch = x86_64
+	license = GPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = accountsservice
+	depends = geoclue
+	depends = glib2
+	depends = libayatana-common
+	depends = libgcc
+	depends = librda
+	depends = libstdc++
+	depends = libx11
+	depends = libxrandr
+	source = ayatana-indicator-display_26.6.0.orig.tar.gz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-display/ayatana-indicator-display_26.6.0.orig.tar.gz
+	source = ayatana-indicator-display_26.6.0-4.debian.tar.xz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-display/ayatana-indicator-display_26.6.0-4.debian.tar.xz
+	sha256sums = e83f3ff135d2bfa991235808fac1a19bd5a64765cc7b900a2ce012cf80257c40
+	sha256sums = 9f937e19a791d6b668e36cc449eeb5f6d257f7440aa49604ea38f473ae7460ee
+
+pkgname = ayatana-indicator-display

@@ -1,0 +1,15 @@
+pkgbase = geonames
+	pkgdesc = Geonames library
+	pkgver = 0.3.2
+	pkgrel = 1
+	url = https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x
+	arch = x86_64
+	license = GPL-2.0-or-later
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = glib2
+	source = geonames.tar.bz2::https://deb.debian.org/debian/pool/main/g/geonames/geonames_0.3.2.orig.tar.bz2
+	sha256sums = dcc91fa022b550c11cf83a83e9cf2d45878bbdd239e3810b068257e7a8349bc5
+
+pkgname = geonames

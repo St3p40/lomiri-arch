@@ -24,4 +24,13 @@ build() {
 package() {
   cd "$srcdir/unity-settings-daemon"
   make DESTDIR="$pkgdir" install
+  # Install upstream license/copyright texts
+  if [[ -f "$srcdir/debian/copyright" ]]; then
+    install -Dm644 "$srcdir/debian/copyright" "$pkgdir/usr/share/licenses/$pkgname/debian-copyright"
+  fi
+  for f in COPYING COPYING.LESSER COPYING.LGPL COPYING.GPL COPYING.LIB LICENSE LICENSE.txt LICENSE.md LICENCE COPYRIGHT; do
+    if [[ -f "$f" ]]; then
+      install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/$f"
+    fi
+  done
 }

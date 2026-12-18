@@ -1,0 +1,24 @@
+pkgbase = lomiri-url-dispatcher
+	pkgdesc = Lomiri URL dispatcher
+	pkgver = 0.1.5
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-url-dispatcher
+	arch = x86_64
+	license = LGPL-3.0-only
+	license = GPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = apparmor
+	depends = glib2
+	depends = json-glib
+	depends = libgcc
+	depends = libstdc++
+	depends = lomiri-app-launch
+	depends = sqlite
+	source = lomiri-url-dispatcher_0.1.5.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-url-dispatcher/lomiri-url-dispatcher_0.1.5.orig.tar.bz2
+	source = lomiri-url-dispatcher_0.1.5-3.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-url-dispatcher/lomiri-url-dispatcher_0.1.5-3.debian.tar.xz
+	sha256sums = 2966e9f9b26c0b9bc340d6e10e65e3abeb66e3f8c6a15253cb0232a9186d09be
+	sha256sums = 4aba4610d246e15fb767332318c7c1f07c1b50e4056cddc990a085e06c45598f
+
+pkgname = lomiri-url-dispatcher

@@ -7,7 +7,7 @@ pkgrel=1
 pkgdesc="Qt GSettings bindings"
 arch=('x86_64')
 url="https://launchpad.net/ubuntu/+source/gsettings-qt"
-license=('custom')
+license=('LGPL-3.0-only')
 depends=('glib2' 'libgcc' 'libstdc++' 'qt5-base' 'qt5-declarative')
 makedepends=('base-devel' 'cmake' 'git')
 source=(
@@ -45,4 +45,13 @@ package() {
     cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
     rm -rf "$pkgdir/usr/lib/qt5"
   fi
+  # Install upstream license/copyright texts
+  if [[ -f "$srcdir/debian/copyright" ]]; then
+    install -Dm644 "$srcdir/debian/copyright" "$pkgdir/usr/share/licenses/$pkgname/debian-copyright"
+  fi
+  for f in COPYING COPYING.LESSER COPYING.LGPL COPYING.GPL COPYING.LIB LICENSE LICENSE.txt LICENSE.md LICENCE COPYRIGHT; do
+    if [[ -f "$f" ]]; then
+      install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/$f"
+    fi
+  done
 }

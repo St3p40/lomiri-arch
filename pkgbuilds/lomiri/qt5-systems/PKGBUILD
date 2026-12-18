@@ -7,7 +7,7 @@ pkgrel=4
 pkgdesc="Qt Publish and Subscribe Add-on Module"
 arch=('x86_64')
 url="https://github.com/qt/qtsystems"
-license=('GPL3' 'LGPL' 'FDL')
+license=('LGPL-3.0-only' 'GPL-3.0-only' 'GFDL-1.3-only')
 depends=('bluez-libs' 'qt5-declarative')
 source=("$pkgname-$_commit.tar.gz::https://github.com/qt/qtsystems/archive/$_commit.tar.gz")
 sha256sums=('5259cf350e5e1f755c53bcba066dd40fea7b20f4e661b0973b24ae46454a9e75')
@@ -16,11 +16,13 @@ build() {
   cd qtsystems-$_commit
 
   qmake-qt5 CONFIG+=git_build
-  make
+  make -j"$(nproc)"
 }
 
 package() {
   cd qtsystems-$_commit
 
   make INSTALL_ROOT="$pkgdir" install
+  install -d "$pkgdir/usr/share/licenses"
+  ln -s /usr/share/licenses/qt5-base "$pkgdir/usr/share/licenses/${pkgname}"
 }

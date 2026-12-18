@@ -1,0 +1,19 @@
+pkgbase = deviceinfo
+	pkgdesc = Device information library
+	pkgver = 0.2.4
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/deviceinfo
+	arch = x86_64
+	license = GPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = libgcc
+	depends = libstdc++
+	depends = yaml-cpp
+	source = deviceinfo_0.2.4.orig.tar.bz2::https://deb.debian.org/debian/pool/main/d/deviceinfo/deviceinfo_0.2.4.orig.tar.bz2
+	source = deviceinfo_0.2.4-3.debian.tar.xz::https://deb.debian.org/debian/pool/main/d/deviceinfo/deviceinfo_0.2.4-3.debian.tar.xz
+	sha256sums = 333ce98fa88dba53b31d8bfa4dd125fb04aac5f67cfac4fd096a0552ea821646
+	sha256sums = 339d37b3a301d5be141d0419e812539e166eee1c67e535704b7d3fe28ee0ec60
+
+pkgname = deviceinfo

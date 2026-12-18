@@ -7,7 +7,7 @@ pkgrel=1
 pkgdesc="Qt platform plugin for Mir / Lomiri"
 arch=('x86_64')
 url="https://launchpad.net/ubuntu/+source/qtmir"
-license=('custom')
+license=('LGPL-3.0-only' 'GPL-3.0-only' 'BSD-3-Clause' 'LGPL-2.1-only' 'LGPL-2.0-only' 'GPL-2.0-only')
 depends=('fontconfig' 'freetype2' 'glib2' 'gsettings-qt' 'harfbuzz' 'libgcc' 'libglvnd' 'libstdc++' 'libxkbcommon' 'lomiri-app-launch' 'lomiri-content-hub' 'lomiri-url-dispatcher' 'lttng-ust' 'mir' 'process-cpp' 'qt5-base' 'qt5-declarative' 'qt5-sensors' 'util-linux-libs' 'wayland')
 makedepends=('base-devel' 'cmake' 'git')
 source=(
@@ -61,4 +61,13 @@ package() {
     cp -a "$pkgdir/usr/lib/qt5/." "$pkgdir/usr/lib/qt/"
     rm -rf "$pkgdir/usr/lib/qt5"
   fi
+  # Install upstream license/copyright texts
+  if [[ -f "$srcdir/debian/copyright" ]]; then
+    install -Dm644 "$srcdir/debian/copyright" "$pkgdir/usr/share/licenses/$pkgname/debian-copyright"
+  fi
+  for f in COPYING COPYING.LESSER COPYING.LGPL COPYING.GPL COPYING.LIB LICENSE LICENSE.txt LICENSE.md LICENCE COPYRIGHT; do
+    if [[ -f "$f" ]]; then
+      install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/$f"
+    fi
+  done
 }

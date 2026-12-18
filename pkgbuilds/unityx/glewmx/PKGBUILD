@@ -6,7 +6,7 @@ pkgrel=1
 pkgdesc="GLEW 1.13 MX (OpenGL Extension Wrangler for UnityX/nux)"
 arch=('x86_64')
 url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
-license=('MIT')
+license=('MIT' 'BSD-3-Clause' 'GPL-3.0-or-later')
 depends=()
 makedepends=('base-devel')
 source=("glew-1.13.0.tgz")
@@ -26,4 +26,13 @@ package() {
     [[ -f "$pc" ]] && install -Dm644 "$pc" "$pkgdir/usr/local/lib/pkgconfig/$pc"
   done
   echo /usr/local/lib > "$pkgdir/etc/ld.so.conf.d/local-lib.conf"
+  # Install upstream license/copyright texts
+  if [[ -f "$srcdir/debian/copyright" ]]; then
+    install -Dm644 "$srcdir/debian/copyright" "$pkgdir/usr/share/licenses/$pkgname/debian-copyright"
+  fi
+  for f in COPYING COPYING.LESSER COPYING.LGPL COPYING.GPL COPYING.LIB LICENSE LICENSE.txt LICENSE.md LICENCE COPYRIGHT; do
+    if [[ -f "$f" ]]; then
+      install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/$f"
+    fi
+  done
 }

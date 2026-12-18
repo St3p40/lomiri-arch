@@ -1,0 +1,24 @@
+pkgbase = lomiri-ui-extras
+	pkgdesc = Lomiri UI extras QML modules
+	pkgver = 0.8.2
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-ui-extras
+	arch = x86_64
+	license = GPL-3.0-only
+	license = LGPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = exiv2
+	depends = libcups
+	depends = libgcc
+	depends = libstdc++
+	depends = pam
+	depends = qt5-base
+	depends = qt5-declarative
+	source = lomiri-ui-extras_0.8.2.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-ui-extras/lomiri-ui-extras_0.8.2.orig.tar.bz2
+	source = lomiri-ui-extras_0.8.2-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-ui-extras/lomiri-ui-extras_0.8.2-1.debian.tar.xz
+	sha256sums = 5d09e70fc1c2394dcea5446764da06d496ce22372bd1bfa0d897a47b68e51c1f
+	sha256sums = 6aa2b3eb4d5a166198c224536668773049f4493c867277f2af6af5c5836f28b1
+
+pkgname = lomiri-ui-extras

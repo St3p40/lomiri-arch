@@ -1,0 +1,16 @@
+pkgbase = properties-cpp
+	pkgdesc = C++ properties library
+	pkgver = 0.0.4
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/properties-cpp
+	arch = x86_64
+	license = LGPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	source = properties-cpp_0.0.4.orig.tar.bz2::https://deb.debian.org/debian/pool/main/p/properties-cpp/properties-cpp_0.0.4.orig.tar.bz2
+	source = properties-cpp_0.0.4-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/p/properties-cpp/properties-cpp_0.0.4-1.debian.tar.xz
+	sha256sums = 572444a88d4709b12adce122ee9ab67690bc72306b8078b4dfebd221e596aaba
+	sha256sums = 4c91a4359029300857c06501863ccc99842a922c53b6399674641bf5ac3dc90f
+
+pkgname = properties-cpp

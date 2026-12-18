@@ -7,7 +7,7 @@ pkgver=2.19
 pkgrel=1
 pkgdesc="Infrastructure for building mobile telephony (GSM/UMTS) applications"
 url="https://01.org/ofono"
-arch=("i686" "x86_64" "armv7h" "aarch64")
+arch=('x86_64')
 license=("GPL-2.0-only")
 depends=("bluez" "dbus" "glib2" "udev" "mobile-broadband-provider-info" "ell" "python-dbus" "python"
     "python-gobject" "systemd-libs" "glibc" "libgcc")
@@ -29,12 +29,13 @@ build() {
 		--enable-test \
 		--enable-tools \
 		--enable-dundee
-	make
+	make -j"$(nproc)"
 }
 
 package() {
 	cd "$srcdir/$pkgname-$pkgver"
 	make DESTDIR="$pkgdir" install
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
 	# put systemd files in correct place
 	install -dm755 "${pkgdir}/usr/share/dbus-1/system.d"
 	mv "${pkgdir}/etc/dbus-1/system.d/"{dundee.conf,ofono.conf} "${pkgdir}/usr/share/dbus-1/system.d/."

@@ -1,0 +1,20 @@
+pkgbase = libqofono
+	pkgdesc = Qt bindings for oFono
+	pkgver = 0.133
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/libqofono
+	arch = x86_64
+	license = LGPL-2.1-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = libgcc
+	depends = libstdc++
+	depends = qt5-base
+	depends = qt5-declarative
+	source = libqofono_0.133.orig.tar.gz::https://deb.debian.org/debian/pool/main/libq/libqofono/libqofono_0.133.orig.tar.gz
+	source = libqofono_0.133-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/libq/libqofono/libqofono_0.133-1.debian.tar.xz
+	sha256sums = 2339d2210a9bb85789f4697068cb4c5505fab97ebaa967e1370247eb31e90d32
+	sha256sums = 4445d370561473b0a506d03c7c6620ed4bf3b2af7b0a729604e095d722c2d3cf
+
+pkgname = libqofono

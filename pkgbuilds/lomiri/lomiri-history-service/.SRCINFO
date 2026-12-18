@@ -1,0 +1,25 @@
+pkgbase = lomiri-history-service
+	pkgdesc = Lomiri history service
+	pkgver = 0.7
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-history-service
+	arch = x86_64
+	license = GPL-3.0-only
+	license = LGPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = libgcc
+	depends = libphonenumber
+	depends = libstdc++
+	depends = qt5-base
+	depends = qt5-declarative
+	depends = qt5-pim-git
+	depends = sqlite
+	depends = telepathy-qt-git
+	source = lomiri-history-service_0.7.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-history-service/lomiri-history-service_0.7.orig.tar.bz2
+	source = lomiri-history-service_0.7-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-history-service/lomiri-history-service_0.7-2.debian.tar.xz
+	sha256sums = c9ab04634cec52e4ce64b909d4619781fb82e50a669876f6c2b1755cb286e2e9
+	sha256sums = 2e1ad03e2e342ec37c23ae360e941968ae9b55e70d0281c9b9cda688e8c89429
+
+pkgname = lomiri-history-service

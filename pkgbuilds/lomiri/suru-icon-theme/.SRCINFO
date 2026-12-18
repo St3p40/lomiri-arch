@@ -1,0 +1,15 @@
+pkgbase = suru-icon-theme
+	pkgdesc = Suru icon theme
+	pkgver = 2026.10.0
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/suru-icon-theme
+	arch = x86_64
+	license = CC-BY-SA-3.0
+	license = GPL-3.0-only
+	makedepends = base-devel
+	source = suru-icon-theme_2026.10.0.orig.tar.bz2::https://deb.debian.org/debian/pool/main/s/suru-icon-theme/suru-icon-theme_2026.10.0.orig.tar.bz2
+	source = suru-icon-theme_2026.10.0-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/s/suru-icon-theme/suru-icon-theme_2026.10.0-1.debian.tar.xz
+	sha256sums = b9d0397f368402fa1fb026f03e45d09225809a6891230a732772511a892c3816
+	sha256sums = 038277750418468fc7cdccaf5ea025ea15fd2889ebdd1d7b206593c0a1462e86
+
+pkgname = suru-icon-theme

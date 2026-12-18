@@ -1,0 +1,18 @@
+pkgbase = gsettings-ubuntu-schemas
+	pkgdesc = Ubuntu GSettings schemas
+	pkgver = 0.0.7
+	pkgrel = 1
+	url = https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = base-devel
+	makedepends = autoconf
+	makedepends = automake
+	makedepends = libtool
+	makedepends = pkgconf
+	makedepends = gettext
+	noextract = gus.tar.gz
+	source = gus.tar.gz
+	sha256sums = a4a1c328f73e82b5ef69293c7e051fb37c25184cc5cb52e7b7a96f5a9de5b3fc
+
+pkgname = gsettings-ubuntu-schemas

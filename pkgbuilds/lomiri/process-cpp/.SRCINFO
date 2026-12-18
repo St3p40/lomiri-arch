@@ -1,0 +1,19 @@
+pkgbase = process-cpp
+	pkgdesc = Process C++ library
+	pkgver = 3.1.1
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/process-cpp
+	arch = x86_64
+	license = LGPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = boost-libs
+	depends = libgcc
+	depends = libstdc++
+	source = process-cpp_3.1.1.orig.tar.bz2::https://deb.debian.org/debian/pool/main/p/process-cpp/process-cpp_3.1.1.orig.tar.bz2
+	source = process-cpp_3.1.1-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/p/process-cpp/process-cpp_3.1.1-1.debian.tar.xz
+	sha256sums = b365d4f80fc25c5aa15cedb17b31ef5e1bb304ff1b43378be9b9ddb22a6bb3a0
+	sha256sums = b0c90dae07e1f48291800716a9555e5da763341f87df36cf0046dfa80d02ab2e
+
+pkgname = process-cpp

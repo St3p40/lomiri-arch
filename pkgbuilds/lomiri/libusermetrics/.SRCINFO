@@ -1,0 +1,26 @@
+pkgbase = libusermetrics
+	pkgdesc = Lomiri user metrics
+	pkgver = 1.4.2
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/libusermetrics
+	arch = x86_64
+	license = LGPL-3.0-only
+	license = LGPL-2.1-only
+	license = GPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = apparmor
+	depends = glib2
+	depends = gsettings-qt
+	depends = libgcc
+	depends = libstdc++
+	depends = qt5-base
+	depends = qt5-declarative
+	depends = qt5-xmlpatterns
+	source = libusermetrics_1.4.2.orig.tar.bz2::https://deb.debian.org/debian/pool/main/libu/libusermetrics/libusermetrics_1.4.2.orig.tar.bz2
+	source = libusermetrics_1.4.2-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/libu/libusermetrics/libusermetrics_1.4.2-2.debian.tar.xz
+	sha256sums = f6cbb94fb043309365421d269df328d4e6e300af92b45fe485fb10e940a2b9f5
+	sha256sums = c65b6f73d98a131488fe21c01f849b8c52980bf365b02e25bda287a1b1d23cdf
+
+pkgname = libusermetrics

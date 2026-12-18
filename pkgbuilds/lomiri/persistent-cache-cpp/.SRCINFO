@@ -1,0 +1,19 @@
+pkgbase = persistent-cache-cpp
+	pkgdesc = Persistent cache C++ library
+	pkgver = 1.0.5
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/persistent-cache-cpp
+	arch = x86_64
+	license = LGPL-3.0-only
+	license = GPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	source = persistent-cache-cpp_1.0.5.orig.tar.gz::https://deb.debian.org/debian/pool/main/p/persistent-cache-cpp/persistent-cache-cpp_1.0.5.orig.tar.gz
+	source = persistent-cache-cpp_1.0.5-4.debian.tar.xz::https://deb.debian.org/debian/pool/main/p/persistent-cache-cpp/persistent-cache-cpp_1.0.5-4.debian.tar.xz
+	source = arch-fixes.patch
+	sha256sums = f9042b05b5d3e9fbf95c0a8fea2f02de0ccf6a9bacb0e923f163f9e501d61c18
+	sha256sums = 9a799da09a44503b1d07ff9fed8c89f91b71ac00cc0f3368bdde91226582a598
+	sha256sums = ee4b74deff42a31d2d3dedc2c4c8069286a9b4548ae09134e54e332ae5aebe3b
+
+pkgname = persistent-cache-cpp

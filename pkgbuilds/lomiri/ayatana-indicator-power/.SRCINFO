@@ -1,0 +1,22 @@
+pkgbase = ayatana-indicator-power
+	pkgdesc = Ayatana power indicator
+	pkgver = 26.6.0
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/ayatana-indicator-power
+	arch = x86_64
+	license = GPL-3.0-only
+	license = GPL-2.0-or-later
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = gdk-pixbuf2
+	depends = glib2
+	depends = libayatana-common
+	depends = libnotify
+	depends = librda
+	source = ayatana-indicator-power_26.6.0.orig.tar.gz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-power/ayatana-indicator-power_26.6.0.orig.tar.gz
+	source = ayatana-indicator-power_26.6.0-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-power/ayatana-indicator-power_26.6.0-2.debian.tar.xz
+	sha256sums = d2b4587db8e9b895c67d3153915ced31d3feaa2f2338ab2a890ba44aa5f58ffd
+	sha256sums = a99ca29e7b528cc1ddd725bf3001ce918a38ee5cb5b809cfb0c3ca66f9248a61
+
+pkgname = ayatana-indicator-power

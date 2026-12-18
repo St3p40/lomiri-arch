@@ -1,0 +1,22 @@
+pkgbase = lomiri-indicator-transfer
+	pkgdesc = Lomiri transfer indicator
+	pkgver = 1.2.1
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-indicator-transfer
+	arch = x86_64
+	license = GPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = click
+	depends = glib2
+	depends = json-glib
+	depends = libgcc
+	depends = libstdc++
+	depends = lomiri-app-launch
+	source = lomiri-indicator-transfer_1.2.1.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-transfer/lomiri-indicator-transfer_1.2.1.orig.tar.bz2
+	source = lomiri-indicator-transfer_1.2.1-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-transfer/lomiri-indicator-transfer_1.2.1-1.debian.tar.xz
+	sha256sums = bc1da1a1753c1051842187aec53e51d253f277c784188e85f40f35a49d5f1935
+	sha256sums = 960699e859f6250647740e8bda1fb654ab95080fe7943b766d2fa7ff5a95f088
+
+pkgname = lomiri-indicator-transfer

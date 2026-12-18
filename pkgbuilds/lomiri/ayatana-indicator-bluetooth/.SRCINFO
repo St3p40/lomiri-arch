@@ -1,0 +1,23 @@
+pkgbase = ayatana-indicator-bluetooth
+	pkgdesc = Ayatana bluetooth indicator
+	pkgver = 26.6.1
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/ayatana-indicator-bluetooth
+	arch = x86_64
+	license = GPL-3.0-only
+	license = LGPL-2.0-only
+	license = BSD-3-Clause
+	license = BSD-2-Clause
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = gdk-pixbuf2
+	depends = glib2
+	depends = libayatana-common
+	depends = libnotify
+	source = ayatana-indicator-bluetooth_26.6.1.orig.tar.gz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-bluetooth/ayatana-indicator-bluetooth_26.6.1.orig.tar.gz
+	source = ayatana-indicator-bluetooth_26.6.1-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-bluetooth/ayatana-indicator-bluetooth_26.6.1-2.debian.tar.xz
+	sha256sums = 463567c8cb6d621c97080a5fac69c0adb3ee6ce5ad39247decaf72264c7580e0
+	sha256sums = ff8c416fac9891eb27d56fc76d75975ad389ecb6cad44e24c91d1140cfdc0a26
+
+pkgname = ayatana-indicator-bluetooth

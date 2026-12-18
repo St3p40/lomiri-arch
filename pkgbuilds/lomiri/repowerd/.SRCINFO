@@ -1,0 +1,22 @@
+pkgbase = repowerd
+	pkgdesc = Power management daemon
+	pkgver = 2026.06
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/repowerd
+	arch = x86_64
+	license = GPL-3.0-only
+	license = Apache-2.0
+	license = LGPL-2.1-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = deviceinfo
+	depends = glib2
+	depends = libgcc
+	depends = libstdc++
+	source = repowerd_2026.06.orig.tar.bz2::https://deb.debian.org/debian/pool/main/r/repowerd/repowerd_2026.06.orig.tar.bz2
+	source = repowerd_2026.06-4.debian.tar.xz::https://deb.debian.org/debian/pool/main/r/repowerd/repowerd_2026.06-4.debian.tar.xz
+	sha256sums = e619debfbd453cd101a02211db5e694643d27090dd723bf68dfa305e7530a60c
+	sha256sums = aeaaa8982c2317acdc783a3c0600069625d3795f55d9d53ae3f04afbe02bbf3b
+
+pkgname = repowerd

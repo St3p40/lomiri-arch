@@ -1,0 +1,21 @@
+pkgbase = lomiri-indicator-location
+	pkgdesc = Lomiri location indicator
+	pkgver = 26.6.19
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-indicator-location
+	arch = x86_64
+	license = GPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = glib2
+	depends = libgcc
+	depends = libstdc++
+	depends = lomiri-app-launch
+	depends = lomiri-url-dispatcher
+	source = lomiri-indicator-location_26.6.19.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-location/lomiri-indicator-location_26.6.19.orig.tar.bz2
+	source = lomiri-indicator-location_26.6.19-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-location/lomiri-indicator-location_26.6.19-1.debian.tar.xz
+	sha256sums = 2f498f20ed5d782a0928864b1782bbe76b35d16717b9e7f5928883d67ad379cc
+	sha256sums = 67f382bfcc1278bd070b2a101bb27a28901660d9b4bce05cfdeb8bcf9178f0d3
+
+pkgname = lomiri-indicator-location

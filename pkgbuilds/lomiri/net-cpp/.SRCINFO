@@ -1,0 +1,20 @@
+pkgbase = net-cpp
+	pkgdesc = Network C++ library
+	pkgver = 3.2.3
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/net-cpp
+	arch = x86_64
+	license = LGPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = boost-libs
+	depends = curl
+	depends = libgcc
+	depends = libstdc++
+	source = net-cpp_3.2.3.orig.tar.bz2::https://deb.debian.org/debian/pool/main/n/net-cpp/net-cpp_3.2.3.orig.tar.bz2
+	source = net-cpp_3.2.3-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/n/net-cpp/net-cpp_3.2.3-1.debian.tar.xz
+	sha256sums = e30604d0972d01e511624f29dd9990ec64c08cc3a7d8d02565a127c48e0c36b8
+	sha256sums = e80c63e2445005ad2e1157f6ba43224f3ac6918aa4cec32c0ee75ba37c8f6271
+
+pkgname = net-cpp

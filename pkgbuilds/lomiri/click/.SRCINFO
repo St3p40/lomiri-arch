@@ -1,0 +1,25 @@
+pkgbase = click
+	pkgdesc = Click package management library
+	pkgver = 0.5.2
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/click
+	arch = x86_64
+	license = GPL-3.0-only
+	makedepends = autoconf
+	makedepends = automake
+	makedepends = base-devel
+	makedepends = gettext
+	makedepends = gobject-introspection
+	makedepends = gtk-doc
+	makedepends = libtool
+	makedepends = pkgconf
+	makedepends = vala
+	depends = glib2
+	depends = json-glib
+	depends = libgee
+	source = click_0.5.2.orig.tar.gz::https://deb.debian.org/debian/pool/main/c/click/click_0.5.2.orig.tar.gz
+	source = click_0.5.2-13.debian.tar.xz::https://deb.debian.org/debian/pool/main/c/click/click_0.5.2-13.debian.tar.xz
+	sha256sums = 9cedd405852c6d6a16c4e15c43f9070cd53fb13ca05d50005a9bf790977daba5
+	sha256sums = a0232a26bc8b9a51f164ae68719ac26b2d08575a0b652f4b56771a5dfebf6f47
+
+pkgname = click

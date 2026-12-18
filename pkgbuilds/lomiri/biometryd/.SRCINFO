@@ -1,0 +1,27 @@
+pkgbase = biometryd
+	pkgdesc = Biometry daemon
+	pkgver = 0.4.1
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/biometryd
+	arch = x86_64
+	license = LGPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = apparmor
+	depends = boost-libs
+	depends = dbus
+	depends = dbus-cpp
+	depends = libelf
+	depends = libgcc
+	depends = libstdc++
+	depends = process-cpp
+	depends = qt5-base
+	depends = qt5-declarative
+	depends = sqlite
+	source = biometryd_0.4.1.orig.tar.bz2::https://deb.debian.org/debian/pool/main/b/biometryd/biometryd_0.4.1.orig.tar.bz2
+	source = biometryd_0.4.1-5.debian.tar.xz::https://deb.debian.org/debian/pool/main/b/biometryd/biometryd_0.4.1-5.debian.tar.xz
+	sha256sums = 7bca236773a4bb6f3ae123657c925a650dacdff1cde07fccb24286bc3e770f54
+	sha256sums = e21bc717bfc8cc182e237a0079eeda4f34a3c25700d1abd8424f04b2cf68d807
+
+pkgname = biometryd

@@ -1,0 +1,23 @@
+pkgbase = dbus-cpp
+	pkgdesc = DBus C++ library
+	pkgver = 5.0.6
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/dbus-cpp
+	arch = x86_64
+	license = LGPL-3.0-only
+	license = GPL-2.0-or-later
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = boost-libs
+	depends = dbus
+	depends = libgcc
+	depends = libstdc++
+	depends = libxml2
+	depends = process-cpp
+	source = dbus-cpp_5.0.6.orig.tar.bz2::https://deb.debian.org/debian/pool/main/d/dbus-cpp/dbus-cpp_5.0.6.orig.tar.bz2
+	source = dbus-cpp_5.0.6-6.debian.tar.xz::https://deb.debian.org/debian/pool/main/d/dbus-cpp/dbus-cpp_5.0.6-6.debian.tar.xz
+	sha256sums = 31316a63059d49ed01072958745e94a4275482d3b8e5682364c870436b5a7fc8
+	sha256sums = 1d4d5bf60ad693c92d4f5a934932865ee12dd374fa7db32a05477c511573736c
+
+pkgname = dbus-cpp

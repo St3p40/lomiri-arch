@@ -1,0 +1,27 @@
+pkgbase = ayatana-indicator-sound
+	pkgdesc = Ayatana sound indicator
+	pkgver = 24.5.3
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/ayatana-indicator-sound
+	arch = x86_64
+	license = GPL-3.0-only
+	license = BSD-2-Clause
+	license = BSD-3-Clause
+	license = LGPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = accountsservice
+	depends = gdk-pixbuf2
+	depends = glib2
+	depends = libayatana-common
+	depends = libgee
+	depends = libnotify
+	depends = libpulse
+	depends = libxml2
+	source = ayatana-indicator-sound_24.5.3.orig.tar.gz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-sound/ayatana-indicator-sound_24.5.3.orig.tar.gz
+	source = ayatana-indicator-sound_24.5.3-4.debian.tar.xz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-sound/ayatana-indicator-sound_24.5.3-4.debian.tar.xz
+	sha256sums = 71b331bc159825e3033786875db89afa3e7822247d10261fded9868ae79a80b0
+	sha256sums = dd07df06a28354baec0b285a7fac41d30ced86e1dcfd0e9e5acd1a59ef17347d
+
+pkgname = ayatana-indicator-sound

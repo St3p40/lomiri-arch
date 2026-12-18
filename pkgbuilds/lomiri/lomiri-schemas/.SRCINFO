@@ -1,0 +1,18 @@
+pkgbase = lomiri-schemas
+	pkgdesc = Lomiri GSettings schemas
+	pkgver = 0.1.13
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-schemas
+	arch = x86_64
+	license = LGPL-2.1-or-later
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	source = lomiri-schemas_0.1.13.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-schemas/lomiri-schemas_0.1.13.orig.tar.bz2
+	source = lomiri-schemas_0.1.13-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-schemas/lomiri-schemas_0.1.13-1.debian.tar.xz
+	source = com.lomiri.keyboard.maliit.gschema.xml
+	sha256sums = 7e117a092bd1d4b7d073a200b3c4381edd4cb769aabbd3fdcd3b47768cea8038
+	sha256sums = 2205ab6b84797b85f38002ea257da13fc4382c4f3f22431054a63463e7972047
+	sha256sums = 3237943293a93ed77b8dd8ee31443affaf1c4c12fb80d99f9710585520e13179
+
+pkgname = lomiri-schemas

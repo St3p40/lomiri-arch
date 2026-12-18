@@ -1,0 +1,21 @@
+pkgbase = libqtdbusmock
+	pkgdesc = Qt DBus mock library
+	pkgver = 0.10.0
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/libqtdbusmock
+	arch = x86_64
+	license = LGPL-3.0-only
+	license = LGPL-3.0-or-later
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = libgcc
+	depends = libqtdbustest
+	depends = libstdc++
+	depends = qt5-base
+	source = libqtdbusmock_0.10.0.orig.tar.bz2::https://deb.debian.org/debian/pool/main/libq/libqtdbusmock/libqtdbusmock_0.10.0.orig.tar.bz2
+	source = libqtdbusmock_0.10.0-3.debian.tar.xz::https://deb.debian.org/debian/pool/main/libq/libqtdbusmock/libqtdbusmock_0.10.0-3.debian.tar.xz
+	sha256sums = e97f6eeed7099e7465d5c258da957ca5242c55d7f5b385140957d37d4b920fb0
+	sha256sums = 249e2f9e26c277c647e432491ba8f5def0ab42e5af0e4a89418191c9aa5a1ba1
+
+pkgname = libqtdbusmock

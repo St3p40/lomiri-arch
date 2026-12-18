@@ -1,0 +1,20 @@
+pkgbase = lomiri-api
+	pkgdesc = Lomiri API library
+	pkgver = 0.3.2
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-api
+	arch = x86_64
+	license = LGPL-3.0-only
+	license = GPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = glib2
+	depends = libgcc
+	depends = libstdc++
+	source = lomiri-api_0.3.2.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-api/lomiri-api_0.3.2.orig.tar.bz2
+	source = lomiri-api_0.3.2-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-api/lomiri-api_0.3.2-2.debian.tar.xz
+	sha256sums = d9466849ab779d696923be174475745eaadf55632a560ca1bf161018c5ab7ac8
+	sha256sums = 0443bb965125fa69f5394116c69fc2bf581f029fd2e65dd3bc686af96daa6187
+
+pkgname = lomiri-api

@@ -1,0 +1,25 @@
+pkgbase = ayatana-indicator-keyboard
+	pkgdesc = Ayatana keyboard indicator
+	pkgver = 26.6.2
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/ayatana-indicator-keyboard
+	arch = x86_64
+	license = GPL-3.0-only
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = accountsservice
+	depends = glib2
+	depends = libayatana-common
+	depends = libx11
+	depends = libxkbcommon
+	depends = libxklavier
+	depends = systemd-libs
+	source = ayatana-indicator-keyboard_26.6.2.orig.tar.gz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-keyboard/ayatana-indicator-keyboard_26.6.2.orig.tar.gz
+	source = ayatana-indicator-keyboard_26.6.2-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/a/ayatana-indicator-keyboard/ayatana-indicator-keyboard_26.6.2-2.debian.tar.xz
+	source = arch-fixes.patch
+	sha256sums = 0b773944a269d2d457665f5a690f1d817db743e7a1275c8f0ae8a6b9c47ee776
+	sha256sums = 72ac6918824d1b7ff6febffbef988e03d106c7350df115a333bb5053f98d80b9
+	sha256sums = 59874304669ae1aa1665942e1ad12b09dfdc6bb24d38d3ba4db8c54d27804f74
+
+pkgname = ayatana-indicator-keyboard

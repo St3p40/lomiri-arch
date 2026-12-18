@@ -1,0 +1,27 @@
+pkgbase = lomiri-indicator-network
+	pkgdesc = Lomiri network indicator
+	pkgver = 1.99.0
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-indicator-network
+	arch = x86_64
+	license = GPL-3.0-only
+	license = LGPL-3.0-only
+	license = BSD-3-Clause
+	license = LGPL-3.0-or-later
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	depends = glib2
+	depends = libgcc
+	depends = libqofono
+	depends = libsecret
+	depends = libstdc++
+	depends = lomiri-url-dispatcher
+	depends = qt5-base
+	depends = qt5-declarative
+	source = lomiri-indicator-network_1.99.0.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-network/lomiri-indicator-network_1.99.0.orig.tar.bz2
+	source = lomiri-indicator-network_1.99.0-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-indicator-network/lomiri-indicator-network_1.99.0-1.debian.tar.xz
+	sha256sums = d70d89cb991ec1f91088aa4338709c81c25fc2389c6ec5ef1634313dd7264897
+	sha256sums = 72723036c51abebb421604bf2a0a4d565e98bb3ecc80385de1c51089a060d185
+
+pkgname = lomiri-indicator-network

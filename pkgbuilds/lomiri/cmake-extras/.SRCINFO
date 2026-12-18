@@ -1,0 +1,18 @@
+pkgbase = cmake-extras
+	pkgdesc = Common cmake modules from Ubuntu
+	pkgver = 1.10
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/cmake-extras
+	arch = x86_64
+	license = LGPL-3.0-only
+	license = LGPL-3.0-or-later
+	license = BSD-2-Clause
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	source = cmake-extras_1.10.orig.tar.bz2::https://deb.debian.org/debian/pool/main/c/cmake-extras/cmake-extras_1.10.orig.tar.bz2
+	source = cmake-extras_1.10-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/c/cmake-extras/cmake-extras_1.10-1.debian.tar.xz
+	sha256sums = fa15760e81d5ff93571b55773fa4323c430d783c27a0b60107b3a0c225dd58b6
+	sha256sums = 0a5cb795877bfd17f1fcf01c4fecb33815cb29c59c97ad08a3548984649b704a
+
+pkgname = cmake-extras

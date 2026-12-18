@@ -1,0 +1,27 @@
+pkgbase = telepathy-qt-git
+	pkgver = 0.9.8.r16.g04302908
+	pkgrel = 1
+	url = http://telepathy.freedesktop.org/wiki/
+	arch = x86_64
+	license = LGPL-2.1-or-later
+	makedepends = telepathy-farstream
+	makedepends = libxslt
+	makedepends = python
+	makedepends = cmake
+	makedepends = doxygen
+	makedepends = qt5-base
+	makedepends = git
+	makedepends = pkgconf
+	depends = qt5-base
+	depends = telepathy-farstream
+	depends = glib2
+	depends = dbus
+	provides = telepathy-qt5
+	provides = telepathy-qt
+	conflicts = telepathy-qt5
+	conflicts = telepathy-qt
+	source = git+https://github.com/TelepathyQt/telepathy-qt.git#commit=043029087f7c0049a70fd6d0bf35c24c2d0f6530
+	validpgpkeys = AA33B0D27868E36C151780F0FE0B6D736B1195ED
+	sha256sums = SKIP
+
+pkgname = telepathy-qt-git

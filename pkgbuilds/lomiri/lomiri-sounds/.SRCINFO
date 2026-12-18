@@ -1,0 +1,17 @@
+pkgbase = lomiri-sounds
+	pkgdesc = Lomiri sound theme
+	pkgver = 25.01
+	pkgrel = 1
+	url = https://launchpad.net/ubuntu/+source/lomiri-sounds
+	arch = x86_64
+	license = CC0-1.0
+	license = CC-BY-SA-3.0
+	makedepends = base-devel
+	makedepends = cmake
+	makedepends = git
+	source = lomiri-sounds_25.01.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-sounds/lomiri-sounds_25.01.orig.tar.bz2
+	source = lomiri-sounds_25.01-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-sounds/lomiri-sounds_25.01-2.debian.tar.xz
+	sha256sums = e0fef6efacac9f7af66f483bd68506e8706e7302912928e786ba6a604ea9db90
+	sha256sums = 2a0b5c96d34c0268198cebb6109e49aeedc61be428149ab0c0bfcb9e3a50078d
+
+pkgname = lomiri-sounds

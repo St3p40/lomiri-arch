@@ -1,0 +1,21 @@
+pkgbase = lomiri-session
+	pkgdesc = Lomiri session files, launcher and default wallpaper link
+	pkgver = 1.0.2
+	pkgrel = 1
+	url = https://github.com/ubports/lomiri
+	arch = x86_64
+	license = MIT
+	makedepends = base-devel
+	depends = lomiri
+	source = lomiri-session
+	source = lomiri-greeter-wrapper
+	source = lomiri.desktop
+	source = lomiri-default-background.png
+	source = LICENSE
+	sha256sums = eceadb9997dfacd311eb1bd64910714d964bc574dd3af087e80c8149ed71c2a4
+	sha256sums = ef8d4478d2c60a5248ee1856cc805f9505570a52a471f4233d806c39615f4c62
+	sha256sums = a928e8e715c1e1a5b98974cbac5c669c5182e5f1ff846bf2f63eee933c869988
+	sha256sums = 26619f4c7a284092ce73902a184b1bb2d5b88f06104adb7a382e75ac0a468a84
+	sha256sums = cab66f53a8dee00d0d2fb6e2bd54179fd50a3e081912c5d316f3376046cb9257
+
+pkgname = lomiri-session

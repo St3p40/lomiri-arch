@@ -4,23 +4,24 @@ pkgname="libayatana-common"
 pkgver="0.9.11"
 pkgrel="1"
 pkgdesc="Ayatana System Indicators' common API functions"
-arch=("i686" "x86_64" "pentium4")
+arch=('x86_64')
 url="https://github.com/AyatanaIndicators/libayatana-common"
 license=("GPL-3.0-or-later")
 makedepends=("cmake" "cmake-extras" "vala" "gobject-introspection" "intltool")
 depends=("dconf" "zenity" "glibc" "glib2")
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/AyatanaIndicators/$pkgname/archive/$pkgver.tar.gz")
-md5sums=("178c01dc39cb3ac8c7bf7fbe4dc7eabd")
+sha256sums=('49fce66107de4f90698311c799f2a7ebd02bf6e913b189ac765e496007ca5a61')
 
 build()
 {
     cd ${pkgname}-${pkgver}
-    cmake -S . -B build
-    cmake --build build
+    cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib
+    cmake --build build -j"$(nproc)"
 }
 
 package()
 {
     cd ${pkgname}-${pkgver}
     DESTDIR="${pkgdir}" cmake --install build
+    install -Dm644 COPYING "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
 }
