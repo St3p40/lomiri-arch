@@ -9,17 +9,17 @@ Static pacman repositories hosted with GitHub Pages (custom domain `st3p40.win`;
 redirects there).
 
 - **Lomiri** (UBports Lomiri desktop; Mir 2.28.0, qtmir 0.8.0, lomiri 0.6.2, Ayatana indicators, Suru icons…): `lomiri/` — 62 packages.
-- **UnityX** (Unity 7 continuation: nux, unityx, unity-settings-manager, unity-control-center…): `unityx/` — 13 packages.
+- **UnityX** (Unity 7 continuation: nux, unityx, unity-settings-manager, unity-control-center…): `unityx/` — 15 packages (13 UnityX packages + `dee` and `libunity` dependencies).
 
 ## Repository layout
 
 - `lomiri/` — pacman database (`lomiri.db`, `lomiri.db.tar.gz`, `lomiri.files*`, signatures) and `*.pkg.tar.zst` packages.
 - `unityx/` — the same for UnityX.
-- `pkgbuilds/lomiri/<pkg>/PKGBUILD` (62) and `pkgbuilds/unityx/<pkg>/PKGBUILD` (13) — sources, checksums,
+- `pkgbuilds/lomiri/<pkg>/PKGBUILD` (62) and `pkgbuilds/unityx/<pkg>/PKGBUILD` (15) — sources, checksums,
   Debian patch application, local `arch-fixes.patch`, `.SRCINFO` for every package, plus vendored source
   snapshots where no stable URL exists. See [`pkgbuilds/README.md`](pkgbuilds/README.md).
-- `scripts/build-all.sh` — dependency-ordered `makepkg` build of all 75 packages.
-- `scripts/sign-repo.sh`, `scripts/init-signing-key.sh` — detached GPG signing of packages/database.
+- `scripts/build-all.sh` — dependency-ordered `makepkg` build of all 77 packages (topological order over `depends` + `makedepends`).
+- `scripts/sign-repo.sh`, `scripts/make-db.sh`, `scripts/init-signing-key.sh`, `scripts/repo-deps.py` — GPG signing, database generation and build-dependency resolution.
 - `.github/workflows/build.yml` — GitHub Actions: builds everything in `archlinux:base-devel`, runs `namcap`,
   regenerates databases, optionally signs and publishes to this repository.
 - `lomiri-arch.gpg` — public signing key (fingerprint `AD145767DCB11380A55A13EB2CD6BCFC95770FA9`).
@@ -73,6 +73,9 @@ dependencies: the rebuilt packages carry `%DEPENDS%` in `.PKGINFO` matching thei
 > (e.g. separate `qt5-pim`/`qt5-pim-git` or another `lomiri-ui-toolkit` build). They are built against each other;
 > mixing variants (e.g. official/AUR `qt5-pim` with `qt5-pim-git`) can break QML imports.
 
+> The `[unityx]` repository additionally ships `dee` and `libunity` (UnityX dependencies not available in the
+> official repositories), built from the same AUR packaging lineage with hardened metadata and vendored patches.
+
 ## Requirements for the Lomiri session
 
 - Arch Linux `x86_64`, SDDM (or another Wayland-capable display manager); select the **Lomiri** Wayland session.
@@ -93,32 +96,54 @@ dependencies: the rebuilt packages carry `%DEPENDS%` in `.PKGINFO` matching thei
 - **Mir is pinned to 2.28.0**: qtmir 0.8.0 uses prompt-session APIs removed in Mir 2.29+.
 - `maliit-keyboard` is not packaged; only a minimal GSettings schema stub is installed by `lomiri-schemas`.
 - Missing assets such as `/home/<user>/.face` produce harmless icon warnings.
-- Build environment: packages were rebuilt with `makepkg` in a normal Arch host (all dependencies installed,
-  `--nodeps`); the GitHub Actions workflow uses a clean `archlinux:base-devel` container and is the
-  reproducible reference path (see below).
-- **Build status of this revision (2026-12-18):** **72 of 75** packages rebuilt with `makepkg` (`.BUILDINFO`, `%DEPENDS%`, SPDX licenses, `/usr/share/licenses/`): all **62/62 Lomiri** packages (including `mir`, `qtmir`, `lomiri`, `lomiri-session`, `telepathy-qt-git`) and **10/13 UnityX** packages. Not rebuilt (old-format binaries remain): UnityX `nux`, `unity-control-center`, `unityx` — their PKGBUILDs/`.SRCINFO` are updated but need workarounds for GCC 16/newer Boost/C++ headers (`nux`: boost `std` traits with old C++ standard; `unity-control-center`: `gnome-region-panel-input` compile error; `unityx`: C++ include/compile issue). All 75 packages and both databases are GPG-signed.
+- Build environment: the binary packages in this revision were rebuilt on Arch Linux with `makepkg` in a
+  prepared host (all `depends`/`makedepends` and the previous repository packages installed; local quick
+  rebuilds may pass `--nodeps` only after that preparation). The GitHub Actions workflow is the reproducible
+  reference path: it runs in a clean `archlinux:base-devel` container, installs every official dependency listed
+  by `scripts/repo-deps.py` plus the current repository packages, then runs `makepkg` in dependency order with
+  dependency checks enabled (no `--nodeps`).
+- **UnityX compatibility fixes:** `nux` is built with `--disable-gestures` (no packaged `libgeis`) and only the
+  library/tools subdirectories (examples/tests are skipped because gesture vtable methods are compiled out);
+  `unityx` carries `arch-fixes.patch` (C++17 for current GCC/Boost, no `libgeis` pkg-config requirement, missing
+  headers, launcher/session script fixes) and is configured with `CMAKE_POLICY_VERSION_MINIMUM=3.5` for CMake 4;
+  `unity-control-center` carries `ucc-goa.patch` (compatibility shim for GNOME Online Accounts ≥ 3.46 async
+  account dialogs), a `<glib/gstdio.h>` include, a removed GTK accel-mode enum workaround, `--disable-fcitx`, and
+  relaxes three legacy C warnings from errors; `unity-settings-daemon` uses `--disable-fcitx` and drops an
+  accountsservice call not present in current releases; `unityx-power-manager` is built with `--disable-nls`.
+- **Build status of this revision:** **77/77 packages rebuilt with `makepkg`** — all 62 Lomiri packages and all
+  15 UnityX packages (`dee` and `libunity` are new dependencies; `nux`, `unityx` and `unity-control-center`
+  were fixed for current GCC/Boost/CMake 4 and for GNOME Online Accounts 3.58). Packages carry `.BUILDINFO`,
+  `%DEPENDS%`, SPDX licenses and `/usr/share/licenses/`; all packages and both databases are GPG-signed.
+  `namcap` findings are collected as a CI artifact rather than gating the build.
 
 ## Updating
 
-Pushing changes to `pkgbuilds/**`, `scripts/**` or the workflow runs GitHub Actions:
-it builds all packages in `archlinux:base-devel` in dependency order, generates `namcap` reports, rebuilds
-the databases with `repo-add`, optionally signs with the repository key (see below) and uploads the result
-as an artifact. A manual `workflow_dispatch` run with **deploy = true** commits the freshly built
-`lomiri/` and `unityx/` trees back to `main`; GitHub Pages redeploys automatically in ~1 minute.
+Pushing changes to `pkgbuilds/**`, `scripts/**` or the workflow (on `main` or a `fix/**` branch) runs GitHub
+Actions: it builds all packages in `archlinux:base-devel` in dependency order, generates `namcap` reports,
+rebuilds the databases with `scripts/make-db.sh` (one `repo-add` invocation), signs packages and databases when
+`GPG_PRIVATE_KEY` is configured (see below), and uploads the Pages tree and `namcap` report as artifacts.
+Automatic pushes never deploy. A manual `workflow_dispatch` run on `main` with **deploy = true** commits the
+freshly built and signed `lomiri/` and `unityx/` trees back to `main`; GitHub Pages redeploys automatically in
+~1 minute. The deploy step refuses to run on any other ref or without `GPG_PRIVATE_KEY`.
 
 To rebuild and publish locally: run `scripts/build-all.sh built`, copy `built/lomiri/*.pkg.tar.zst` and
-`built/unityx/*.pkg.tar.zst` into the repo directories, run `repo-add` (or `scripts/sign-repo.sh`), update
-the DB copies (`lomiri.db`, `lomiri.files`, likewise for `unityx`), remove `*.old`, commit and push.
+`built/unityx/*.pkg.tar.zst` into the repository directories, then run `scripts/sign-repo.sh lomiri` and
+`scripts/sign-repo.sh unityx` with `GPGKEY` set (signs packages, regenerates the databases via
+`scripts/make-db.sh` — real `.db`/`.files` copies, no `.old` files/symlinks left — and signs both
+`<repo>.db` and `<repo>.db.tar.gz`). Without signing keys use `scripts/make-db.sh` to regenerate the databases.
 
 ### Signing
 
 - Public key: `lomiri-arch.gpg` (fingerprint `AD145767DCB11380A55A13EB2CD6BCFC95770FA9`).
 - Packages and databases are signed with a detached GPG signature (`*.pkg.tar.zst.sig`, `lomiri.db.sig`, `lomiri.db.tar.gz.sig`).
 - The **private key is never committed**. Locally it lives in the builder's `~/.gnupg`; for CI, add repository
-  secrets `GPG_PRIVATE_KEY` (ASCII-armored private key) and `GPG_PASSPHRASE`, and optionally variable `GPGKEY`
-  (fingerprint). Without the secret the workflow builds and uploads an unsigned artifact.
-- To create/replace a signing key: `scripts/init-signing-key.sh "Name" "email"`, then `scripts/sign-repo.sh <dir>`
-  with `GPGKEY` set (see `pkgbuilds/README.md`).
+  secrets `GPG_PRIVATE_KEY` (ASCII-armored private key) and `GPG_PASSPHRASE` (if the key has a passphrase), and
+  optionally variable `GPGKEY` (the expected fingerprint). Without the secret the workflow builds and uploads an
+  unsigned artifact (unsigned databases, no `.sig` files); signed deployment is refused.
+- `scripts/sign-repo.sh <dir>` signs every package, regenerates the database via `scripts/make-db.sh` (`repo-add`
+  once, with real `.db`/`.files` copies) and signs `lomiri.db`/`lomiri.db.tar.gz` (same for `unityx`). To
+  create/replace a signing key: `scripts/init-signing-key.sh "Name" "email"`; keep the private key and passphrase
+  out of the repository.
 
 ## Removing or rolling back
 
