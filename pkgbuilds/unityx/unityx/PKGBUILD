@@ -13,6 +13,7 @@ source=("unityx::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unit
 sha256sums=('SKIP')
 
 build() {
+  export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
   cd "$srcdir/unityx"
   cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_LIBDIR=lib -DENABLE_X_SUPPORT=ON
   cmake --build build -j"$(nproc)"

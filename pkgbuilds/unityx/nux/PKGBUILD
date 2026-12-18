@@ -10,12 +10,14 @@ license=('GPL-3.0-or-later' 'LGPL-2.1-or-later')
 depends=('cairo' 'gdk-pixbuf2' 'glib2' 'glu' 'harfbuzz' 'libgcc' 'libglvnd' 'libibus' 'libpng' 'libsigc++' 'libstdc++' 'libx11' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxinerama' 'libxxf86vm' 'pango' 'pciutils' 'pcre')
 makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'gettext')
 source=("nux::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/nux.git#commit=a1cd0bd379000ab8aa159aec48dfae87edb6ad9f"
-        "gcov.m4")
-sha256sums=('SKIP' '52046570f3e7d0ef4c072f512c0712dd2e74718792cecdb271920457b3ecfcb7')
+        "gcov.m4"
+        "ac_doxygen.m4")
+sha256sums=('SKIP' '52046570f3e7d0ef4c072f512c0712dd2e74718792cecdb271920457b3ecfcb7' '54dc80cb37d8fb0bf7ad1bc6c557b4719756b783097be56df1104b43cc993ba9')
 
 prepare() {
   mkdir -p "$srcdir/nux/m4"
   cp "$srcdir/gcov.m4" "$srcdir/nux/m4/gcov.m4"
+  cp "$srcdir/ac_doxygen.m4" "$srcdir/nux/m4/ac_doxygen.m4"
 }
 
 build() {

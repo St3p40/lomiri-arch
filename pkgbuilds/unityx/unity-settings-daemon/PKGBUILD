@@ -12,6 +12,10 @@ makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'gettext' 'i
 source=("usd.tar.gz")
 sha256sums=('df93cf6534ac3efd7d3c2777ffae9caef11bc18bcf36dad8f0d8e8565af1de8d')
 
+prepare() {
+  sed -i 's/^\(\s*\)act_user_set_input_sources (user, sources);/\1\/* act_user_set_input_sources (user, sources); -- not in accountsservice *\//' "$srcdir/unity-settings-daemon/plugins/keyboard/gsd-keyboard-manager.c"
+}
+
 build() {
   cd "$srcdir/unity-settings-daemon"
   if [[ ! -x ./configure ]]; then
