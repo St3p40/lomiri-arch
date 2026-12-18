@@ -12,6 +12,10 @@ makedepends=('base-devel' 'cmake' 'git')
 source=("unityx::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/unityx.git#commit=2642726dba170fadf0e90bef5a75948085355754")
 sha256sums=('SKIP')
 
+prepare() {
+  sed -i '1i #include <unordered_map>' "$srcdir/unityx/unity-shared/UnityWindowStyle.h"
+}
+
 build() {
   export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
   cd "$srcdir/unityx"

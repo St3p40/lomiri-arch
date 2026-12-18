@@ -17,7 +17,7 @@ build() {
   if [[ ! -x ./configure ]]; then
     NOCONFIGURE=1 ./autogen.sh 2>/dev/null || autoreconf -fi
   fi
-  ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-fcitx
+  CFLAGS="${CFLAGS:-} -Wno-error=incompatible-pointer-types" ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-fcitx
   make -j"$(nproc)"
 }
 
