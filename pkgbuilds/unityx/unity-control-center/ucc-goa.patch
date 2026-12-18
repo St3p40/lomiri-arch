@@ -1,0 +1,79 @@
+--- a/panels/online-accounts/cc-online-accounts-panel.c
++++ b/panels/online-accounts/cc-online-accounts-panel.c
+@@ -34,6 +34,45 @@
+ 
+ #include "shell/list-box-helper.h"
+ 
++/* Compatibility shim for gnome-online-accounts >= 3.46, whose
++ * goa_provider_add_account() became asynchronous. Run the async operation
++ * to completion on a nested main loop to keep this panel's synchronous flow. */
++typedef struct
++{
++  GMainLoop    *loop;
++  GAsyncResult *res;
++} CcGoaAddAccountData;
++
++static void
++cc_goa_add_account_ready_cb (GObject      *source,
++                             GAsyncResult *res,
++                             gpointer      user_data)
++{
++  CcGoaAddAccountData *data = user_data;
++
++  data->res = g_object_ref (res);
++  g_main_loop_quit (data->loop);
++}
++
++static GoaObject *
++cc_goa_provider_add_account_sync (GoaProvider *provider,
++                                  GoaClient   *client,
++                                  GtkWidget   *parent,
++                                  GError     **error)
++{
++  CcGoaAddAccountData data = { 0 };
++  GoaObject *object;
++
++  data.loop = g_main_loop_new (NULL, FALSE);
++  goa_provider_add_account (provider, client, parent, NULL,
++                            cc_goa_add_account_ready_cb, &data);
++  g_main_loop_run (data.loop);
++  object = goa_provider_add_account_finish (provider, data.res, error);
++  g_clear_object (&data.res);
++  g_main_loop_unref (data.loop);
++  return object;
++}
++
+ struct _CcGoaPanel
+ {
+   CcPanel parent_instance;
+@@ -254,15 +293,13 @@
+   /* Reset the dialog size */
+   gtk_window_resize (GTK_WINDOW (self->edit_account_dialog), 1, 1);
+ 
+-  /* This spins gtk_dialog_run() */
+-  object = goa_provider_add_account (provider,
+-                                     self->client,
+-                                     GTK_DIALOG (self->edit_account_dialog),
+-                                     GTK_BOX (self->new_account_vbox),
+-                                     &error);
+-
+   if (preseed)
+     goa_provider_set_preseed_data (provider, preseed);
++
++  object = cc_goa_provider_add_account_sync (provider,
++                                             self->client,
++                                             GTK_WIDGET (self->edit_account_dialog),
++                                             &error);
+ 
+   if (object == NULL)
+     gtk_widget_hide (self->edit_account_dialog);
+@@ -592,7 +629,8 @@
+       goa_provider_show_account (provider,
+                                  panel->client,
+                                  object,
+-                                 GTK_BOX (panel->accounts_vbox),
++                                 GTK_WIDGET (panel->accounts_vbox),
++                                 NULL,
+                                  NULL,
+                                  NULL);
+     }

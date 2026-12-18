@@ -1,0 +1,191 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3636c84..9af7868 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -16,7 +16,7 @@ set (UNITY_VERSION "${UNITY_MAJOR}.${UNITY_MINOR}.${UNITY_MICRO}")
+ set (UNITY_API_VERSION "6.0")
+ set (UNITY_COMPONENTS_VERSION "6")
+ 
+-set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DGNOME_DESKTOP_USE_UNSTABLE_API -std=c++11 -fno-permissive")
++set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DGNOME_DESKTOP_USE_UNSTABLE_API -std=gnu++17 -fno-permissive")
+ set (CMAKE_CXX_FLAGS_DEBUG "-g3 -DUNITY_DEBUG_BUILD")
+ set (CMAKE_CXX_FLAGS_RELEASE "")
+ 
+@@ -253,7 +253,6 @@ set(UNITY_PLUGIN_DEPS ${UNITY_PLUGIN_SHARED_DEPS})
+ if(ENABLE_X_SUPPORT)
+   set(UNITY_PLUGIN_DEPS
+       ${UNITY_PLUGIN_DEPS}
+-      libgeis
+       x11
+       xfixes
+       xi>=1.6.99.1
+diff --git a/launcher/StorageLauncherIcon.cpp b/launcher/StorageLauncherIcon.cpp
+index fcd50c5..663f1f0 100644
+--- a/launcher/StorageLauncherIcon.cpp
++++ b/launcher/StorageLauncherIcon.cpp
+@@ -28,7 +28,8 @@ StorageLauncherIcon::StorageLauncherIcon(AbstractLauncherIcon::IconType icon_typ
+   : WindowedLauncherIcon(icon_type)
+   , file_manager_(fm)
+ {
+-  file_manager_->locations_changed.connect(sigc::mem_fun(this, &StorageLauncherIcon::UpdateStorageWindows));
++  if (file_manager_)
++    file_manager_->locations_changed.connect(sigc::mem_fun(this, &StorageLauncherIcon::UpdateStorageWindows));
+ }
+ 
+ void StorageLauncherIcon::UpdateStorageWindows()
+diff --git a/unity-shared/FileManager.cpp b/unity-shared/FileManager.cpp
+index b3412a5..1bc8c0b 100644
+--- a/unity-shared/FileManager.cpp
++++ b/unity-shared/FileManager.cpp
+@@ -45,13 +45,11 @@ FileManager::Ptr FileManager::GetDefault()
+     {
+       auto app_id = glib::gchar_to_string(g_app_info_get_id (directory_app));
+ 
+-      if (app_id == "nemo.desktop")
+-        fm = NemoFileManager::Get();
++      (void)app_id;
+     }
+-    else
+-    {
++
++    if (!fm)
+       fm = NemoFileManager::Get();
+-    }
+   }
+ 
+   return fm;
+diff --git a/unity-shared/StandaloneWindowManager.cpp b/unity-shared/StandaloneWindowManager.cpp
+index 43eef13..8c5a1af 100644
+--- a/unity-shared/StandaloneWindowManager.cpp
++++ b/unity-shared/StandaloneWindowManager.cpp
+@@ -20,6 +20,7 @@
+  */
+ 
+ #include <glib.h>
++#include <algorithm>
+ #include <sstream>
+ #include "StandaloneWindowManager.h"
+ #include "UScreen.h"
+diff --git a/unity-shared/UnityWindowStyle.h b/unity-shared/UnityWindowStyle.h
+index 8471a0f..4dbf095 100644
+--- a/unity-shared/UnityWindowStyle.h
++++ b/unity-shared/UnityWindowStyle.h
+@@ -23,6 +23,7 @@
+ #define UNITYWINDOWSTYLE_H
+ 
+ #include <sigc++/sigc++.h>
++#include <unordered_map>
+ #include <Nux/Nux.h>
+ 
+ #include "RawPixel.h"
+diff --git a/unityx/unityx b/unityx/unityx
+index 9cfa0e3..5b63536 100755
+--- a/unityx/unityx
++++ b/unityx/unityx
+@@ -6,6 +6,14 @@
+ 
+ import os
+ 
++# SDDM's Xsession does not export a session bus address; libdbus clients
++# (unityx-power-manager, parts of unity-settings-daemon) would otherwise fail.
++_uid = os.getuid()
++if 'XDG_RUNTIME_DIR' not in os.environ and os.path.isdir(f'/run/user/{_uid}'):
++    os.environ['XDG_RUNTIME_DIR'] = f'/run/user/{_uid}'
++if 'DBUS_SESSION_BUS_ADDRESS' not in os.environ and os.path.exists(f'/run/user/{_uid}/bus'):
++    os.environ['DBUS_SESSION_BUS_ADDRESS'] = f'unix:path=/run/user/{_uid}/bus'
++
+ import psutil
+ import subprocess
+ 
+@@ -25,9 +33,10 @@ bus = SessionBus()
+ # Set XDG_CURRENT_DESKTOP
+ 
+ os.environ['XDG_CURRENT_DESKTOP'] = 'UnityX'
++os.environ['GTK_THEME'] = 'Yaru-dark'
+ 
+-subprocess.run(['dbus-update-activation-environment', '--all', '--systemd', 'DBUS_SESSION_BUS_ADDRESS', 'WAYLAND_DISPLAY',
+-  'DISPLAY', 'XAUTHORITY'], shell=False)
++subprocess.run(['dbus-update-activation-environment', '--systemd', 'DBUS_SESSION_BUS_ADDRESS', 'WAYLAND_DISPLAY',
++  'DISPLAY', 'XAUTHORITY', 'XDG_CURRENT_DESKTOP'], shell=False)
+ 
+ arch = subprocess.run(["uname", "-m"], shell=False, stdout=subprocess.PIPE).stdout.strip().decode("utf-8")
+ 
+@@ -75,12 +84,13 @@ autostart:
+ 
+   # Add any services to be launched on boot here (/etc/xdg/autostart is ignored), such as 
+   # betterlockscreen etc here
+-  exec: ["xfce4-panel", # panel (if use_common_config is set to true, it will use UnityX's default config)
+-         "unity-settings-daemon", # settings daemon for GTK theme, icon theme, wallpaper etc
++  exec: ["sleep 5; xwallpaper --zoom /usr/share/backgrounds/24.04_LTS_Noble_Numbat.png", # wallpaper (nemo-desktop
++         # alone leaves the root black here)
++         "xfce4-panel", # panel (if use_common_config is set to true, it will use UnityX's default config)
++         "/usr/libexec/unity-settings-daemon", # real Unity settings daemon
++         "/usr/libexec/vala-panel/appmenu-registrar", # global menu registrar
+          "nm-applet", # network indicator
+-         "nemo-desktop", # desktop icons
+          "unityx-indicator-session", # session indicator
+-         "/usr/libexec/vala-panel/appmenu-registrar", # appmenu registrar
+          "sleep 0.5; unityx-indicator-sound", # sound indicator
+          "sleep 1; unityx-indicator-appearance", # appearance indicator
+          "sleep 1.5; unityx-power-manager", # power manager
+@@ -109,12 +119,11 @@ xfce4_panel_config = """
+         <value type="double" value="0.648649"/>
+       </property>
+       <property name="plugin-ids" type="array">
+-        <value type="int" value="10"/>
+         <value type="int" value="9"/>
+         <value type="int" value="1"/>
++        <value type="int" value="10"/>
+         <value type="int" value="4"/>
+         <value type="int" value="2"/>
+-        <value type="int" value="3"/>
+       </property>
+       <property name="enter-opacity" type="uint" value="72"/>
+       <property name="leave-opacity" type="uint" value="72"/>
+@@ -128,11 +137,7 @@ xfce4_panel_config = """
+       <property name="button-layout" type="string" value="HMC"/>
+     </property>
+     <property name="plugin-10" type="string" value="separator">
+-      <property name="expand" type="bool" value="false"/>
+-      <property name="style" type="uint" value="0"/>
+-    </property>
+-    <property name="plugin-3" type="string" value="separator">
+-      <property name="expand" type="bool" value="false"/>
++      <property name="expand" type="bool" value="true"/>
+       <property name="style" type="uint" value="0"/>
+     </property>
+     <property name="plugin-4" type="string" value="systray">
+@@ -150,7 +155,11 @@ xfce4_panel_config = """
+         </property>
+       </property>
+     </property>
+-    <property name="plugin-2" type="string" value="clock"/>
++    <property name="plugin-2" type="string" value="clock">
++      <property name="mode" type="string" value="digital"/>
++      <property name="digital-layout" type="uint" value="1"/>
++      <property name="digital-format" type="string" value="%a %H:%M"/>
++    </property>
+   </property>
+ </channel>
+ """
+@@ -317,11 +326,15 @@ except:
+ try:
+     exec_programs(config['autostart']['exec'])
+ except:
+-    exec_programs(['nemo-desktop', 'xfce4-panel', 'unity-settings-daemon'])
+-
+-exec_programs("""echo -e '"xset r off; unityx-vol-handler up; xset r on"\nXF86AudioRaiseVolume' | xbindkeys -n -f /dev/stdin""")
+-exec_programs("""echo -e '"xset r off; unityx-vol-handler down; xset r on"\nXF86AudioLowerVolume' | xbindkeys -n -f /dev/stdin""")
+-exec_programs("""echo -e '"xset r off; unityx-vol-handler mute; xset r on"\nXF86AudioMuteVolume' | xbindkeys -n -f /dev/stdin""")
++    exec_programs(['xfce4-panel', '/usr/libexec/unity-settings-daemon'])
++
++xbindkeys_conf = os.path.expanduser('~/.config/unityx/xbindkeysrc')
++os.makedirs(os.path.dirname(xbindkeys_conf), exist_ok=True)
++with open(xbindkeys_conf, 'w') as _f:
++    _f.write('"xset r off; unityx-vol-handler up; xset r on"\n    XF86AudioRaiseVolume\n'
++             '"xset r off; unityx-vol-handler down; xset r on"\n    XF86AudioLowerVolume\n'
++             '"xset r off; unityx-vol-handler mute; xset r on"\n    XF86AudioMute\n')
++exec_programs(f"xbindkeys --poll-rc -n -f {xbindkeys_conf}")
+ 
+ time.sleep(1)
+ 

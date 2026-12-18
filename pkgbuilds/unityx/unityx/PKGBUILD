@@ -9,11 +9,13 @@ url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
 license=('GPL-3.0-or-later' 'LGPL-3.0-or-later')
 depends=('appstream-glib' 'at-spi2-core' 'bamf' 'cairo' 'dee' 'gdk-pixbuf2' 'glib2' 'glu' 'gtk3' 'harfbuzz' 'json-glib' 'libdbusmenu-glib' 'libgcc' 'libglvnd' 'libindicator' 'libnotify' 'libpng' 'libsigc++' 'libstdc++' 'libunity' 'libx11' 'libxext' 'libxfixes' 'libxi' 'libxinerama' 'libxrender' 'libxxf86vm' 'nux' 'pango' 'pcre' 'startup-notification' 'zeitgeist' 'zlib')
 makedepends=('base-devel' 'cmake' 'git')
-source=("unityx::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/unityx.git#commit=2642726dba170fadf0e90bef5a75948085355754")
-sha256sums=('SKIP')
+source=("unityx::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/unityx.git#commit=2642726dba170fadf0e90bef5a75948085355754"
+        "arch-fixes.patch")
+sha256sums=('SKIP' '70d316704834f1342ff2c678467a519264793a7613624292f4c883837a7af9e5')
 
 prepare() {
-  sed -i '1i #include <unordered_map>' "$srcdir/unityx/unity-shared/UnityWindowStyle.h"
+  cd "$srcdir/unityx"
+  patch -Np1 -i "$srcdir/arch-fixes.patch"
 }
 
 build() {

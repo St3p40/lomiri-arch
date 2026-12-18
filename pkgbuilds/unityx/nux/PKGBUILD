@@ -26,13 +26,13 @@ build() {
   if [[ ! -x ./configure ]]; then
     NOCONFIGURE=1 ./autogen.sh 2>/dev/null || autoreconf -fi
   fi
-  ./configure --prefix=/usr --libdir=/usr/lib --disable-static
-  make -j"$(nproc)"
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-gestures
+  make -j"$(nproc)" SUBDIRS="data NuxCore NuxGraphics Nux tools"
 }
 
 package() {
   cd "$srcdir/nux"
-  make DESTDIR="$pkgdir" install
+  make DESTDIR="$pkgdir" install SUBDIRS="data NuxCore NuxGraphics Nux tools"
   # Install upstream license/copyright texts
   if [[ -f "$srcdir/debian/copyright" ]]; then
     install -Dm644 "$srcdir/debian/copyright" "$pkgdir/usr/share/licenses/$pkgname/debian-copyright"

@@ -52,6 +52,8 @@ pkgbase = unity-control-center
 	depends = upower
 	depends = zlib
 	source = ucc.tar.gz::https://archive.ubuntu.com/ubuntu/pool/universe/u/unity-control-center/unity-control-center_15.04.0+23.04.20230220.orig.tar.gz
+	source = ucc-goa.patch
 	sha256sums = b066a844d54f5c8dac9639a429f4e3d313f1828d265ec39e691c5dcea7d06c0e
+	sha256sums = 2a811ba55bd50ad3f810fa0bbfc16e3b3e58eaa49277fe81c86c1c6658d6103e
 
 pkgname = unity-control-center

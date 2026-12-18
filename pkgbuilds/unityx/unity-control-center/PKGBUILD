@@ -9,15 +9,24 @@ url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
 license=('GPL-2.0-or-later')
 depends=('accountsservice' 'at-spi2-core' 'cairo' 'e2fsprogs' 'fontconfig' 'gdk-pixbuf2' 'geonames' 'glib2' 'gnome-desktop' 'gnome-menus' 'gtk3' 'harfbuzz' 'json-glib' 'krb5' 'libcanberra' 'libcolord' 'libglvnd' 'libgtop' 'libibus' 'libmm-glib' 'libnm' 'libnma' 'libnotify' 'libpulse' 'libpwquality' 'libtimezonemap' 'libwacom' 'libx11' 'libxcrypt' 'libxext' 'libxi' 'libxml2' 'libxrandr' 'pango' 'polkit' 'unity-settings-daemon' 'upower' 'zlib')
 makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'gettext' 'intltool' 'gnome-common')
-source=("ucc.tar.gz::https://archive.ubuntu.com/ubuntu/pool/universe/u/unity-control-center/unity-control-center_15.04.0+23.04.20230220.orig.tar.gz")
-sha256sums=('b066a844d54f5c8dac9639a429f4e3d313f1828d265ec39e691c5dcea7d06c0e')
+source=("ucc.tar.gz::https://archive.ubuntu.com/ubuntu/pool/universe/u/unity-control-center/unity-control-center_15.04.0+23.04.20230220.orig.tar.gz"
+        "ucc-goa.patch")
+sha256sums=('b066a844d54f5c8dac9639a429f4e3d313f1828d265ec39e691c5dcea7d06c0e'
+            '2a811ba55bd50ad3f810fa0bbfc16e3b3e58eaa49277fe81c86c1c6658d6103e')
+
+prepare() {
+  cd "$srcdir"
+  patch -Np1 -i "$srcdir/ucc-goa.patch"
+  sed -i '1i #include <glib/gstdio.h>' "$srcdir/panels/region/gnome-region-panel-input.c"
+  sed -i 's/GTK_CELL_RENDERER_ACCEL_MODE_MODIFIER_TAP/GTK_CELL_RENDERER_ACCEL_MODE_OTHER/' "$srcdir/panels/keyboard/keyboard-shortcuts.c"
+}
 
 build() {
   cd "$srcdir"
   if [[ ! -x ./configure ]]; then
     NOCONFIGURE=1 ./autogen.sh 2>/dev/null || autoreconf -fi
   fi
-  CFLAGS="${CFLAGS:-} -Wno-error=incompatible-pointer-types" ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-fcitx
+  CFLAGS="${CFLAGS:-} -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion" ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-fcitx
   make -j"$(nproc)"
 }
 

@@ -7,8 +7,8 @@
 ## Layout
 
 - `lomiri/<pkg>/PKGBUILD` + `.SRCINFO` — 62 packages for the `[lomiri]` repository.
-- `unityx/<pkg>/PKGBUILD` + `.SRCINFO` — 13 packages for the `[unityx]` repository.
-- `*/arch-fixes.patch` — local changes applied on top of the upstream/Debian source.
+- `unityx/<pkg>/PKGBUILD` + `.SRCINFO` — 15 packages for the `[unityx]` repository (13 UnityX packages + `dee`, `libunity`).
+- `*/arch-fixes.patch` (and `unityx/unity-control-center/ucc-goa.patch`) — local changes applied on top of the upstream/Debian source.
 - `lomiri/lomiri-schemas/com.lomiri.keyboard.maliit.gschema.xml` — GSettings schema stub installed by `lomiri-schemas`.
 - `lomiri/lomiri-session/` — local session files (`lomiri-session`, `lomiri-greeter-wrapper`, `lomiri.desktop`,
   `lomiri-default-background.png`, `LICENSE`).
@@ -40,7 +40,7 @@ Debian patch series in `prepare()`, then applies `arch-fixes.patch` if present. 
 Packages without a patch build from the unmodified Debian source.
 
 **AUR-derived packages** (`qt5-feedback`, `qt5-pim-git`, `qt5-systems`, `telepathy-farstream`,
-`telepathy-qt-git`, `libayatana-common`, `lomiri-ui-toolkit`, `ofono`, `qt5-location`, `qt5-sensors`) keep
+`telepathy-qt-git`, `libayatana-common`, `lomiri-ui-toolkit`, `ofono`, `qt5-location`, `qt5-sensors`; UnityX: `dee`, `libunity`) keep
 their AUR packaging, with the following hardening:
 - git sources are pinned to explicit commits (`telepathy-qt-git` `04302908…`, `qt5-location` `81f560b…` +
   mapboxgl submodule `f277825…`, `qt5-pim-git` `f9a8f0fc…` with `0001-Patch-module-version.patch`,
@@ -48,7 +48,12 @@ their AUR packaging, with the following hardening:
 - `arch` restricted to `x86_64`; SPDX licenses; `qt5-sensors` checksum fixed to `SKIP`;
 - `libayatana-common` switched from `md5sums` to `sha256sums`;
 - `telepathy-qt-git` `depends` moved to top level and `provides`/`conflicts=('telepathy-qt5' 'telepathy-qt')`;
-- `qt5-pim-git` provides/conflicts `qt5-pim` (already in AUR PKGBUILD).
+- `qt5-pim-git` provides/conflicts `qt5-pim` (already in AUR PKGBUILD);
+- `dee` and `libunity` (UnityX dependencies not in the official repositories) come from AUR packaging for the
+  `MercySimp/dee` and `MercySimp/libunity` releases; the AUR patches are vendored next to the PKGBUILD and
+  listed in `source` with SHA-256 sums (LF line endings), applied with `patch -Np1`; `arch` is `x86_64` only,
+  licenses are SPDX (`LGPL-3.0-or-later` + `GPL-3.0-or-later`) with license files installed, and both use
+  `make -j"$(nproc)"`.
 
 They are built against this repository's Qt5 patches; do not mix with other AUR `qt5-pim`/`qt5-location`
 AUR builds.
@@ -63,6 +68,25 @@ symlink was replaced with a real generated PNG (`lomiri-default-background.png`,
   (`1a65f48…`), all with `sha256sums=('SKIP')`.
 - Upstream/Ubuntu archive tarballs: `unity-control-center`, `libtimezonemap`, `geonames`, `libsoup2`
   (libsoup 2.74.3 from download.gnome.org), checksums computed from the upstream files.
+- `nux`: vendored `gcov.m4` and `ac_doxygen.m4` (needed by `autoreconf`, not present in the pinned source);
+  configured with `--disable-gestures` (`libgeis` is not packaged) and builds/installs only
+  `SUBDIRS="data NuxCore NuxGraphics Nux tools"` — example/test binaries are skipped because they reference
+  gesture vtable methods compiled out when gestures are disabled.
+- `unityx`: `arch-fixes.patch` switches to `-std=gnu++17` (required by current Boost/GCC), removes the unused
+  `libgeis` pkg-config lookup, adds missing `<algorithm>` / `<unordered_map>` includes, guards a null
+  `FileManager` in `StorageLauncherIcon` and makes NemoFileManager the fallback in `FileManager.cpp`, and
+  updates the `unityx` launcher/session script (session bus environment for SDDM, `GTK_THEME=Yaru-dark`,
+  autostart/panel tweaks). Built with `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` for CMake 4.
+- `unity-control-center`: `ucc-goa.patch` adds a small synchronous shim (nested `GMainLoop`) for GNOME Online
+  Accounts ≥ 3.46's asynchronous `goa_provider_add_account()` and passes the new `GtkWidget *` parent and extra
+  `NULL` callback arguments to `goa_provider_show_account()`, setting preseed data before the call;
+  `prepare()` also includes `<glib/gstdio.h>` for `g_access()` and replaces the removed
+  `GTK_CELL_RENDERER_ACCEL_MODE_MODIFIER_TAP` enum with `..._OTHER`; configured with `--disable-fcitx` and
+  `-Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion`
+  for legacy C code.
+- `unity-settings-daemon`: `--disable-fcitx` and disables an `act_user_set_input_sources()` call missing from
+  current accountsservice; `unityx-power-manager`: `--disable-nls`; `plotinus`, `geonames`, `unityx`: CMake 4
+  policy minimum `3.5`.
 
 ### Provenance of vendored sources
 
@@ -74,9 +98,11 @@ symlink was replaced with a real generated PNG (`lomiri-default-background.png`,
 
 ## Building
 
-Recommended (reproducible) path: GitHub Actions workflow `.github/workflows/build.yml` builds every
-package inside `archlinux:base-devel` using `scripts/build-all.sh` (dependency order computed from
-`.SRCINFO`), then runs `namcap` and regenerates the repo databases.
+Recommended (reproducible) path: GitHub Actions workflow `.github/workflows/build.yml` builds every package
+inside `archlinux:base-devel` using `scripts/build-all.sh` (dependency order computed from `.SRCINFO`), with
+all official dependencies installed from `scripts/repo-deps.py` and `makepkg` dependency checks enabled, then
+runs `namcap`, regenerates the repo databases (`scripts/make-db.sh`) and signs them when `GPG_PRIVATE_KEY` is
+configured.
 
 Local build:
 
@@ -84,26 +110,36 @@ Local build:
 # 1. Add the repositories (and the signing key) as described in ../README.md, then:
 sudo pacman -Sy
 sudo pacman -S --needed base-devel
-# install current packages so build dependencies / Qt5 / Lomiri libs are present:
+# install official depends/makedepends declared in pkgbuilds:
+sudo pacman -S --needed $(python scripts/repo-deps.py pkgbuilds)
+sudo pacman -S --needed vala gobject-introspection gtk-doc intltool gnome-common doxygen qt5-tools \
+  python-lxml python-dbus python-gobject
+# install current repository packages so build dependencies / Qt5 / Lomiri libs are present:
 sudo pacman -S --needed $(pacman -Slq lomiri) $(pacman -Slq unityx)
 
-# 2. build everything in dependency order into ./built
+# 2. build everything in dependency order into ./built (makepkg checks depends/makedepends)
 scripts/build-all.sh built
 
-# 3. optional: rebuild a single package
-cd pkgbuilds/lomiri/lomiri-api && makepkg -f --nodeps --noconfirm
+# 3. optional: rebuild a single package (dependencies must be installed)
+cd pkgbuilds/lomiri/lomiri-api && makepkg -f --noconfirm
 ```
 
 Notes / current limitations:
-- `scripts/build-all.sh` passes `--nodeps` to `makepkg`; dependencies and makedepends are expected to be
-  installed already (CI installs `base-devel` + the current repository packages). `depends` fields for the
-  Debian-built packages were derived from ELF `NEEDED` entries of the built packages; makedepends combine
-  those with the build tools. QML/data/D-Bus/service dependencies may still be incomplete — use `namcap`
-  output to adjust. (Mapping Debian `Depends:` to Arch package names was not automated.)
-- `license=(...)` was extracted from `debian/copyright` for the 52 Debian-built packages and set manually
-  for AUR/UnityX packages; verify before redistribution.
-- Current binaries in `../lomiri` / `../unityx`: **72/75** rebuilt with `makepkg` on 2026-12-18 — all 62 Lomiri packages and 10 UnityX packages. Old-format binaries remain for `nux`, `unity-control-center`, `unityx` (builds fail on GCC 16 / newer Boost/C++ headers; their PKGBUILDs and `.SRCINFO` are updated). All 75 packages and both databases are GPG-signed.
-- `makepkg --printsrcinfo > .SRCINFO` was run for all 75 packages (`.SRCINFO` files are committed).
+- `scripts/build-all.sh` runs `makepkg` normally (dependency checks enabled) by default; it computes build order
+  from `depends` + `makedepends` in `.SRCINFO` (version constraints stripped, repository `provides` resolved).
+  For a quick local rebuild in an already prepared environment set `MAKEPKG_NODEPS=1`.
+  `depends` fields for the Debian-built packages were derived from ELF `NEEDED` entries of the built packages;
+  makedepends combine those with the build tools. QML/data/D-Bus/service dependencies may still be incomplete —
+  use `namcap` output to adjust. (Mapping Debian `Depends:` to Arch package names was not automated.)
+- `license=(...)` was extracted from `debian/copyright` for the 52 Debian-built packages and set manually for
+  AUR/UnityX packages; verify before redistribution.
+- Current binaries in `../lomiri` / `../unityx`: **77/77** rebuilt with `makepkg` — all 62 Lomiri and all 15
+  UnityX packages (`dee`/`libunity` added as dependencies of UnityX; `unityx`/`nux`/`unity-control-center`
+  fixed for current GCC/Boost/CMake 4, GNOME Online Accounts 3.58 and missing headers/enum values). All packages
+  and both databases are GPG-signed and verified with the published `lomiri-arch.gpg`. The GitHub Actions
+  workflow builds everything in a clean `archlinux:base-devel` container, runs `namcap`, regenerates and (when
+  secrets are set) signs the databases.
+- `makepkg --printsrcinfo > .SRCINFO` was run for all 77 packages (`.SRCINFO` files are committed).
 
 ## Signing the repository
 
@@ -118,18 +154,19 @@ GPGKEY=<fingerprint> scripts/sign-repo.sh lomiri
 GPGKEY=<fingerprint> scripts/sign-repo.sh unityx
 ```
 
-For CI, configure repository secrets `GPG_PRIVATE_KEY` (armored private key) and `GPG_PASSPHRASE`
-(optional variable `GPGKEY` = fingerprint). **Never commit a private key.** In this repository the
-published key is `lomiri-arch.gpg`; clients import it with `pacman-key --add` / `--lsign-key` as shown in
-the top-level README.
+For CI, configure repository secrets `GPG_PRIVATE_KEY` (armored private key) and `GPG_PASSPHRASE` (if the key
+has a passphrase; optional variable `GPGKEY` = fingerprint). **Never commit a private key.** In this repository
+the published key is `lomiri-arch.gpg`; clients import it with `pacman-key --add` / `--lsign-key` as shown in the
+top-level README.
 
 ## Publishing a rebuilt package to the GitHub Pages repo
 
 ```bash
 cp /path/to/<pkg>-<ver>-<rel>-x86_64.pkg.tar.zst lomiri/      # or unityx/
-GPGKEY=<fpr> scripts/sign-repo.sh lomiri                     # or run repo-add without --sign
+GPGKEY=<fpr> scripts/sign-repo.sh lomiri                     # signs packages + DB (or scripts/make-db.sh for unsigned DB)
 git add -A && git commit -m "Update lomiri packages" && git push
 ```
 
-The workflow with `deploy=true` (manual dispatch) does the same automatically (without signing if no GPG
-secrets are configured). GitHub Pages redeploys within a minute.
+A manual `workflow_dispatch` on `main` with `deploy=true` does the same automatically, but only when
+`GPG_PRIVATE_KEY` is configured; on any other ref or without the secret the deploy step fails by design.
+GitHub Pages redeploys within a minute.

@@ -43,6 +43,8 @@ pkgbase = unityx
 	depends = zeitgeist
 	depends = zlib
 	source = unityx::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/unityx.git#commit=2642726dba170fadf0e90bef5a75948085355754
+	source = arch-fixes.patch
 	sha256sums = SKIP
+	sha256sums = 70d316704834f1342ff2c678467a519264793a7613624292f4c883837a7af9e5
 
 pkgname = unityx
