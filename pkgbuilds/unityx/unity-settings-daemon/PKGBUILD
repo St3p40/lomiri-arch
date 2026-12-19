@@ -8,7 +8,7 @@ arch=('x86_64')
 url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
 license=('GPL-2.0-or-later')
 depends=('accountsservice' 'alsa-lib' 'at-spi2-core' 'cairo' 'fontconfig' 'gdk-pixbuf2' 'glib2' 'gnome-desktop' 'gnome-settings-daemon' 'gtk3' 'harfbuzz' 'lcms2' 'libcanberra' 'libcolord' 'libglvnd' 'libgudev' 'libibus' 'libnotify' 'libpulse' 'librsvg' 'libwacom' 'libx11' 'libxext' 'libxfixes' 'libxi' 'libxkbfile' 'libxrandr' 'libxtst' 'pango' 'polkit' 'upower' 'zlib')
-makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'gettext' 'intltool' 'gnome-common')
+makedepends=('autoconf' 'automake' 'base-devel' 'gettext' 'gnome-common' 'intltool' 'libtool' 'pkgconf' 'xf86-input-wacom')
 source=("usd.tar.gz")
 sha256sums=('df93cf6534ac3efd7d3c2777ffae9caef11bc18bcf36dad8f0d8e8565af1de8d')
 

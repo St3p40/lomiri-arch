@@ -7,6 +7,7 @@ pkgbase = persistent-cache-cpp
 	license = LGPL-3.0-only
 	license = GPL-3.0-only
 	makedepends = base-devel
+	makedepends = boost
 	makedepends = cmake
 	makedepends = git
 	source = persistent-cache-cpp_1.0.5.orig.tar.gz::https://deb.debian.org/debian/pool/main/p/persistent-cache-cpp/persistent-cache-cpp_1.0.5.orig.tar.gz

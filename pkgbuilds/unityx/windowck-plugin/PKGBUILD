@@ -8,7 +8,7 @@ arch=('x86_64')
 url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
 license=('GPL-2.0-or-later')
 depends=('at-spi2-core' 'cairo' 'gdk-pixbuf2' 'glib2' 'gtk3' 'harfbuzz' 'libwnck3' 'libxfce4ui' 'libxfce4util' 'pango' 'xfce4-panel' 'xfconf' 'zlib')
-makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'intltool' 'xfce4-panel' 'gtk3')
+makedepends=('autoconf' 'automake' 'base-devel' 'gtk3' 'intltool' 'libtool' 'pkgconf' 'xfce4-dev-tools' 'xfce4-panel')
 source=("unityx::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/unityx.git#commit=2642726dba170fadf0e90bef5a75948085355754")
 sha256sums=('SKIP')
 

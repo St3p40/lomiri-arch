@@ -1,0 +1,21 @@
+--- a/cmake/RustLibrary.cmake
++++ b/cmake/RustLibrary.cmake
+@@ -95,5 +95,17 @@
+       list(APPEND LIBRARIES ${library})
+     endif()
+   endforeach ()
+-  target_link_libraries(${target} INTERFACE $<LINK_GROUP:RESCAN,${target}-cxxbridge,${target}-rust,${LIBRARIES}>)
++  # cxx-build emits its C++ runtime as a separate static library; link it
++  # alongside the generated bridge and the Rust static library.
++  file(GLOB_RECURSE cxxbridge1_libs "${rust_target_dir}/libcxxbridge1.a")
++  if(NOT cxxbridge1_libs)
++    message(FATAL_ERROR "cxxbridge1 runtime library not found in ${rust_target_dir}")
++  endif()
++  list(GET cxxbridge1_libs 0 cxxbridge1_lib)
++  if(NOT TARGET cxxbridge1-runtime)
++    add_library(cxxbridge1-runtime STATIC IMPORTED GLOBAL)
++    set_target_properties(cxxbridge1-runtime PROPERTIES IMPORTED_LOCATION "${cxxbridge1_lib}")
++  endif()
++
++  target_link_libraries(${target} INTERFACE $<LINK_GROUP:RESCAN,${target}-cxxbridge,${target}-rust,cxxbridge1-runtime,${LIBRARIES}>)
+ endfunction()

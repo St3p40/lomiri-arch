@@ -11,7 +11,7 @@ license=('LGPL-3.0-only' 'GPL-3.0-only' 'GFDL-1.3-only')
 conflicts=(qt5-pim)
 provides=(qt5-pim)
 depends=(qt5-declarative)
-makedepends=(git pkgconf)
+makedepends=(git pkgconf qt5-tools)
 source=(git+https://code.qt.io/qt/qtpim.git#commit=f9a8f0fc914c040d48bbd0ef52d7a68eea175a98
         0001-Patch-module-version.patch)
 sha512sums=('SKIP'
@@ -49,4 +49,8 @@ package() {
   # Drop QMAKE_PRL_BUILD_DIR because it references the build dir
   find "$pkgdir/usr/lib" -type f -name '*.prl' \
     -exec sed -i -e '/^QMAKE_PRL_BUILD_DIR/d' {} \;
+
+  # Upstream's generated plugin target files have empty plugin target names
+  # (Qt5::) and break find_package(Qt5Contacts) etc. in consumers.
+  find "$pkgdir/usr/lib/cmake" -type f -name 'Qt5*_.cmake' -delete 2>/dev/null || true
 }

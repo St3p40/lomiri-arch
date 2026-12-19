@@ -8,8 +8,8 @@ pkgdesc="Lomiri history service"
 arch=('x86_64')
 url="https://launchpad.net/ubuntu/+source/lomiri-history-service"
 license=('GPL-3.0-only' 'LGPL-3.0-only')
-depends=('libgcc' 'libphonenumber' 'libstdc++' 'qt5-base' 'qt5-declarative' 'qt5-pim-git' 'sqlite' 'telepathy-qt-git')
-makedepends=('base-devel' 'cmake' 'git')
+depends=('libgcc' 'libphonenumber' 'libstdc++' 'qt5-base' 'qt5-declarative' 'qt5-pim-git' 'sqlite' 'systemd-libs' 'telepathy-qt-git')
+makedepends=('base-devel' 'cmake' 'git' 'systemd')
 source=(
   "lomiri-history-service_0.7.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-history-service/lomiri-history-service_0.7.orig.tar.bz2"
   "lomiri-history-service_0.7-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-history-service/lomiri-history-service_0.7-2.debian.tar.xz"

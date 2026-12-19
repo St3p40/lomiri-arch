@@ -9,6 +9,7 @@ pkgbase = lomiri-location-service
 	license = GPL-3.0-only
 	license = GPL-2.0-only
 	makedepends = base-devel
+	makedepends = boost
 	makedepends = cmake
 	makedepends = git
 	depends = apparmor

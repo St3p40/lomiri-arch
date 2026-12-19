@@ -9,7 +9,7 @@ arch=('x86_64')
 url="https://launchpad.net/ubuntu/+source/process-cpp"
 license=('LGPL-3.0-only')
 depends=('boost-libs' 'libgcc' 'libstdc++')
-makedepends=('base-devel' 'cmake' 'git')
+makedepends=('base-devel' 'boost' 'cmake' 'git')
 source=(
   "process-cpp_3.1.1.orig.tar.bz2::https://deb.debian.org/debian/pool/main/p/process-cpp/process-cpp_3.1.1.orig.tar.bz2"
   "process-cpp_3.1.1-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/p/process-cpp/process-cpp_3.1.1-1.debian.tar.xz"

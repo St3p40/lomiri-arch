@@ -8,6 +8,7 @@ pkgbase = trust-store
 	license = GPL-3.0-only
 	license = LGPL-3.0-or-later
 	makedepends = base-devel
+	makedepends = boost
 	makedepends = cmake
 	makedepends = git
 	depends = apparmor

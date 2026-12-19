@@ -7,8 +7,8 @@ pkgdesc="Unity Control Center (System Settings)"
 arch=('x86_64')
 url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
 license=('GPL-2.0-or-later')
-depends=('accountsservice' 'at-spi2-core' 'cairo' 'e2fsprogs' 'fontconfig' 'gdk-pixbuf2' 'geonames' 'glib2' 'gnome-desktop' 'gnome-menus' 'gtk3' 'harfbuzz' 'json-glib' 'krb5' 'libcanberra' 'libcolord' 'libglvnd' 'libgtop' 'libibus' 'libmm-glib' 'libnm' 'libnma' 'libnotify' 'libpulse' 'libpwquality' 'libtimezonemap' 'libwacom' 'libx11' 'libxcrypt' 'libxext' 'libxi' 'libxml2' 'libxrandr' 'pango' 'polkit' 'unity-settings-daemon' 'upower' 'zlib')
-makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'gettext' 'intltool' 'gnome-common')
+depends=('accountsservice' 'at-spi2-core' 'cairo' 'e2fsprogs' 'fontconfig' 'gdk-pixbuf2' 'geonames' 'glib2' 'gnome-desktop' 'gnome-menus' 'gnome-online-accounts' 'gtk3' 'harfbuzz' 'iso-codes' 'json-glib' 'krb5' 'libcanberra' 'libcolord' 'libglvnd' 'libgtop' 'libibus' 'libmm-glib' 'libnm' 'libnma' 'libnotify' 'libpulse' 'libpwquality' 'libtimezonemap' 'libwacom' 'libx11' 'libxcrypt' 'libxext' 'libxi' 'libxml2' 'libxrandr' 'pango' 'polkit' 'unity-settings-daemon' 'upower' 'zlib')
+makedepends=('autoconf' 'automake' 'base-devel' 'gettext' 'gnome-common' 'gnome-online-accounts' 'intltool' 'libtool' 'pkgconf')
 source=("ucc.tar.gz::https://archive.ubuntu.com/ubuntu/pool/universe/u/unity-control-center/unity-control-center_15.04.0+23.04.20230220.orig.tar.gz"
         "ucc-goa.patch")
 sha256sums=('b066a844d54f5c8dac9639a429f4e3d313f1828d265ec39e691c5dcea7d06c0e'

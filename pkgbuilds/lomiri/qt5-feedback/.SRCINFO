@@ -8,6 +8,7 @@ pkgbase = qt5-feedback
 	license = GPL-3.0-only
 	license = GFDL-1.3-only
 	makedepends = git
+	makedepends = qt5-tools
 	depends = qt5-declarative
 	source = git+https://github.com/qtproject/qtfeedback.git#commit=28ca62414901502189ea28ef2efd551386187619
 	sha512sums = SKIP

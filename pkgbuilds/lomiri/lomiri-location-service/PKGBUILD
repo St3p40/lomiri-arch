@@ -9,7 +9,7 @@ arch=('x86_64')
 url="https://launchpad.net/ubuntu/+source/lomiri-location-service"
 license=('LGPL-3.0-only' 'GPL-2.0-or-later' 'GPL-3.0-only' 'GPL-2.0-only')
 depends=('apparmor' 'boost-libs' 'dbus' 'dbus-cpp' 'gflags' 'google-glog' 'gpsd' 'json-c' 'libgcc' 'libstdc++' 'net-cpp' 'process-cpp' 'qt5-base' 'qt5-declarative' 'qt5-location' 'trust-store')
-makedepends=('base-devel' 'cmake' 'git')
+makedepends=('base-devel' 'boost' 'cmake' 'git')
 source=(
   "lomiri-location-service_3.4.1.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-location-service/lomiri-location-service_3.4.1.orig.tar.bz2"
   "lomiri-location-service_3.4.1-7.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-location-service/lomiri-location-service_3.4.1-7.debian.tar.xz"

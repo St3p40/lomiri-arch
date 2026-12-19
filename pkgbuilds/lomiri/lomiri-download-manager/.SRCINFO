@@ -8,6 +8,7 @@ pkgbase = lomiri-download-manager
 	license = GPL-3.0-only
 	license = BSD-3-Clause
 	makedepends = base-devel
+	makedepends = boost
 	makedepends = cmake
 	makedepends = git
 	depends = apparmor

@@ -9,7 +9,7 @@ arch=('x86_64')
 url="https://launchpad.net/ubuntu/+source/dbus-cpp"
 license=('LGPL-3.0-only' 'GPL-2.0-or-later')
 depends=('boost-libs' 'dbus' 'libgcc' 'libstdc++' 'libxml2' 'process-cpp')
-makedepends=('base-devel' 'cmake' 'git')
+makedepends=('base-devel' 'boost' 'cmake' 'git')
 source=(
   "dbus-cpp_5.0.6.orig.tar.bz2::https://deb.debian.org/debian/pool/main/d/dbus-cpp/dbus-cpp_5.0.6.orig.tar.bz2"
   "dbus-cpp_5.0.6-6.debian.tar.xz::https://deb.debian.org/debian/pool/main/d/dbus-cpp/dbus-cpp_5.0.6-6.debian.tar.xz"

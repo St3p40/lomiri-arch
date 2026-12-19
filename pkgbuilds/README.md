@@ -39,7 +39,9 @@ Debian patch series in `prepare()`, then applies `arch-fixes.patch` if present. 
 
 `repowerd` additionally relocates installed helper binaries and the systemd unit path from `/usr/sbin` to
 `/usr/bin` in `package()`, because `filesystem` owns `/usr/sbin` as a symlink to `/usr/bin`.
-Packages without a patch build from the unmodified Debian source.
+`mir` also applies `cxxbridge1.patch` (links cxx-build's `libcxxbridge1.a` into the Rust library link groups);
+its `build()` pre-builds the `wayland_rs` and `mir_platforms_evdev_rs` crates so that runtime library exists
+before CMake configures. Packages without a patch build from the unmodified Debian source.
 
 **AUR-derived packages** (`qt5-feedback`, `qt5-pim-git`, `qt5-systems`, `telepathy-farstream`,
 `telepathy-qt-git`, `libayatana-common`, `lomiri-ui-toolkit`, `ofono`, `qt5-location`, `qt5-sensors`; UnityX: `dee`, `libunity`) keep
@@ -55,7 +57,11 @@ their AUR packaging, with the following hardening:
   `MercySimp/dee` and `MercySimp/libunity` releases; the AUR patches are vendored next to the PKGBUILD and
   listed in `source` with SHA-256 sums (LF line endings), applied with `patch -Np1`; `arch` is `x86_64` only,
   licenses are SPDX (`LGPL-3.0-or-later` + `GPL-3.0-or-later`) with license files installed, and both use
-  `make -j"$(nproc)"`.
+  `make -j"$(nproc)"`;
+- `qt5-feedback` and `qt5-pim-git`: `qt5-tools` added to `makedepends`; `package()` removes generated
+  `Qt5*_.cmake` plugin target files whose empty plugin names (`Qt5::`) make `find_package(Qt5Feedback)` /
+  `Qt5Contacts` / `Qt5Organizer` / `Qt5Versit` fail in `hfd-service`, `lomiri-history-service` and
+  `lomiri-telephony-service`.
 
 They are built against this repository's Qt5 patches; do not mix with other AUR `qt5-pim`/`qt5-location`
 AUR builds.
@@ -73,22 +79,27 @@ symlink was replaced with a real generated PNG (`lomiri-default-background.png`,
 - `nux`: vendored `gcov.m4` and `ac_doxygen.m4` (needed by `autoreconf`, not present in the pinned source);
   configured with `--disable-gestures` (`libgeis` is not packaged) and builds/installs only
   `SUBDIRS="data NuxCore NuxGraphics Nux tools"` — example/test binaries are skipped because they reference
-  gesture vtable methods compiled out when gestures are disabled.
+  gesture vtable methods compiled out when gestures are disabled. `package()` still installs
+  `NuxGraphics/GestureEvent.h` (the header is guarded by `#ifdef NUX_GESTURES_SUPPORT` and UnityX includes it
+  unconditionally). `boost` headers and `git` are in `makedepends`.
 - `unityx`: `arch-fixes.patch` switches to `-std=gnu++17` (required by current Boost/GCC), removes the unused
   `libgeis` pkg-config lookup, adds missing `<algorithm>` / `<unordered_map>` includes, guards a null
   `FileManager` in `StorageLauncherIcon` and makes NemoFileManager the fallback in `FileManager.cpp`, and
   updates the `unityx` launcher/session script (session bus environment for SDDM, `GTK_THEME=Yaru-dark`,
-  autostart/panel tweaks). Built with `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` for CMake 4.
+  autostart/panel tweaks). Built with `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` for CMake 4 and needs the `boost`
+  headers in `makedepends`.
 - `unity-control-center`: `ucc-goa.patch` adds a small synchronous shim (nested `GMainLoop`) for GNOME Online
   Accounts ≥ 3.46's asynchronous `goa_provider_add_account()` and passes the new `GtkWidget *` parent and extra
   `NULL` callback arguments to `goa_provider_show_account()`, setting preseed data before the call;
   `prepare()` also includes `<glib/gstdio.h>` for `g_access()` and replaces the removed
   `GTK_CELL_RENDERER_ACCEL_MODE_MODIFIER_TAP` enum with `..._OTHER`; configured with `--disable-fcitx` and
   `-Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration -Wno-error=int-conversion`
-  for legacy C code.
-- `unity-settings-daemon`: `--disable-fcitx` and disables an `act_user_set_input_sources()` call missing from
-  current accountsservice; `unityx-power-manager`: `--disable-nls` and `--sbindir=/usr/bin`; `plotinus`,
-  `geonames`, `unityx`: CMake 4 policy minimum `3.5`.
+  for legacy C code. Depends include `gnome-online-accounts` and `iso-codes`.
+- `unity-settings-daemon`: `--disable-fcitx`, `xf86-input-wacom` in `makedepends` (for `xorg-wacom.pc`), and
+  disables an `act_user_set_input_sources()` call missing from current accountsservice;
+  `unityx-power-manager`: `--disable-nls` and `--sbindir=/usr/bin`, with `mate-common`, `yelp-tools` and
+  `libxml2` in `makedepends`; `plotinus`, `geonames`, `unityx`: CMake 4 policy minimum `3.5`;
+  `windowck-plugin`: `xfce4-dev-tools` in `makedepends` (its `autogen.sh` uses `xdt-autogen`).
 - `repowerd` and `unityx-power-manager`: Arch ships `/usr/sbin` as a symlink to `/usr/bin`, so packages must not
   contain a real `/usr/sbin` directory entry (it conflicts with `filesystem` in a clean container/chroot).
   `repowerd` moves its installed helpers to `/usr/bin` and rewrites the systemd unit path; `unityx-power-manager`
@@ -108,7 +119,9 @@ Recommended (reproducible) path: GitHub Actions workflow `.github/workflows/buil
 inside `archlinux:base-devel` using `scripts/build-all.sh` (dependency order computed from `.SRCINFO`), with
 all official dependencies installed from `scripts/repo-deps.py` and `makepkg` dependency checks enabled, then
 runs `namcap`, regenerates the repo databases (`scripts/make-db.sh`) and signs them when `GPG_PRIVATE_KEY` is
-configured.
+configured. The workflow imports `lomiri-arch.gpg` into the container keyring and uses
+`SigLevel = Required DatabaseOptional TrustAll` for the checked-out local file repositories so it verifies the
+existing package/database signatures before installing them.
 
 Local build:
 
@@ -133,12 +146,18 @@ cd pkgbuilds/lomiri/lomiri-api && makepkg -f --noconfirm
 Notes / current limitations:
 - `scripts/build-all.sh` runs `makepkg` normally (dependency checks enabled) by default; it computes build order
   from `depends` + `makedepends` in `.SRCINFO` (version constraints stripped, repository `provides` resolved).
-  For a quick local rebuild in an already prepared environment set `MAKEPKG_NODEPS=1`.
+  It uses a temporary copy of `/etc/makepkg.conf` with `debug` disabled and never leaves `*-debug-*` packages
+  in the output directory (Arch's current default `makepkg.conf` enables debug packages, which are not part of
+  the repositories). For a quick local rebuild in an already prepared environment set `MAKEPKG_NODEPS=1`.
   `depends` fields for the Debian-built packages were derived from ELF `NEEDED` entries of the built packages;
   makedepends combine those with the build tools. QML/data/D-Bus/service dependencies may still be incomplete —
   use `namcap` output to adjust. (Mapping Debian `Depends:` to Arch package names was not automated.)
 - `license=(...)` was extracted from `debian/copyright` for the 52 Debian-built packages and set manually for
   AUR/UnityX packages; verify before redistribution.
+- Missing build dependencies exposed by clean-container builds were added to `makedepends`/`depends` (`boost`
+  headers for Boost-using Lomiri/UnityX packages, `glm`, `rust` and `python-pillow` for `mir`/`qtmir`,
+  `nlohmann-json` for `biometryd`, `xorg-xwayland` for `lomiri`, `systemd` for `lomiri-history-service`, plus
+  the UnityX/`qt5-feedback` entries above); the binary packages were rebuilt against the updated PKGBUILDs.
 - Current binaries in `../lomiri` / `../unityx`: **77/77** rebuilt with `makepkg` — all 62 Lomiri and all 15
   UnityX packages (`dee`/`libunity` added as dependencies of UnityX; `unityx`/`nux`/`unity-control-center`
   fixed for current GCC/Boost/CMake 4, GNOME Online Accounts 3.58 and missing headers/enum values). All packages

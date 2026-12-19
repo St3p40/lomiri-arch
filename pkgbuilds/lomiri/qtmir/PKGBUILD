@@ -9,7 +9,7 @@ arch=('x86_64')
 url="https://launchpad.net/ubuntu/+source/qtmir"
 license=('LGPL-3.0-only' 'GPL-3.0-only' 'BSD-3-Clause' 'LGPL-2.1-only' 'LGPL-2.0-only' 'GPL-2.0-only')
 depends=('fontconfig' 'freetype2' 'glib2' 'gsettings-qt' 'harfbuzz' 'libgcc' 'libglvnd' 'libstdc++' 'libxkbcommon' 'lomiri-app-launch' 'lomiri-content-hub' 'lomiri-url-dispatcher' 'lttng-ust' 'mir' 'process-cpp' 'qt5-base' 'qt5-declarative' 'qt5-sensors' 'util-linux-libs' 'wayland')
-makedepends=('base-devel' 'cmake' 'git')
+makedepends=('base-devel' 'boost' 'cmake' 'git' 'glm')
 source=(
   "qtmir_0.8.0~git20260226.fb30a11.orig.tar.xz::https://deb.debian.org/debian/pool/main/q/qtmir/qtmir_0.8.0~git20260226.fb30a11.orig.tar.xz"
   "qtmir_0.8.0~git20260226.fb30a11-9.debian.tar.xz::https://deb.debian.org/debian/pool/main/q/qtmir/qtmir_0.8.0~git20260226.fb30a11-9.debian.tar.xz"

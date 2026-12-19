@@ -9,7 +9,7 @@ arch=('x86_64')
 url="https://launchpad.net/ubuntu/+source/trust-store"
 license=('LGPL-3.0-only' 'GPL-3.0-only' 'LGPL-3.0-or-later')
 depends=('apparmor' 'boost-libs' 'dbus' 'dbus-cpp' 'gflags' 'glib2' 'google-glog' 'gtest' 'libgcc' 'libstdc++' 'process-cpp' 'qt5-base' 'qt5-declarative' 'sqlite' 'wayland')
-makedepends=('base-devel' 'cmake' 'git')
+makedepends=('base-devel' 'boost' 'cmake' 'git')
 source=(
   "trust-store_2.0.3.orig.tar.bz2::https://deb.debian.org/debian/pool/main/t/trust-store/trust-store_2.0.3.orig.tar.bz2"
   "trust-store_2.0.3-2.debian.tar.xz::https://deb.debian.org/debian/pool/main/t/trust-store/trust-store_2.0.3-2.debian.tar.xz"

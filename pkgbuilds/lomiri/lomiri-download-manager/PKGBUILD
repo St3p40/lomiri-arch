@@ -9,7 +9,7 @@ arch=('x86_64')
 url="https://launchpad.net/ubuntu/+source/lomiri-download-manager"
 license=('LGPL-3.0-only' 'GPL-3.0-only' 'BSD-3-Clause')
 depends=('apparmor' 'boost-libs' 'gflags' 'google-glog' 'libcap' 'libgcc' 'libstdc++' 'lomiri-api' 'qt5-base' 'qt5-declarative')
-makedepends=('base-devel' 'cmake' 'git')
+makedepends=('base-devel' 'boost' 'cmake' 'git')
 source=(
   "lomiri-download-manager_0.3.3.orig.tar.bz2::https://deb.debian.org/debian/pool/main/l/lomiri-download-manager/lomiri-download-manager_0.3.3.orig.tar.bz2"
   "lomiri-download-manager_0.3.3-1.debian.tar.xz::https://deb.debian.org/debian/pool/main/l/lomiri-download-manager/lomiri-download-manager_0.3.3-1.debian.tar.xz"

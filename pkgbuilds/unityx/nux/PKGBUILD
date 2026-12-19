@@ -8,7 +8,7 @@ arch=('x86_64')
 url="https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x"
 license=('GPL-3.0-or-later' 'LGPL-2.1-or-later')
 depends=('cairo' 'gdk-pixbuf2' 'glib2' 'glu' 'harfbuzz' 'libgcc' 'libglvnd' 'libibus' 'libpng' 'libsigc++' 'libstdc++' 'libx11' 'libxcomposite' 'libxdamage' 'libxext' 'libxfixes' 'libxinerama' 'libxxf86vm' 'pango' 'pciutils' 'pcre')
-makedepends=('base-devel' 'autoconf' 'automake' 'libtool' 'pkgconf' 'gettext')
+makedepends=('autoconf' 'automake' 'base-devel' 'boost' 'gettext' 'git' 'libtool' 'pkgconf')
 source=("nux::git+https://gitlab.com/ubuntu-remixes/ubuntu-unity-archive/unity-x/nux.git#commit=a1cd0bd379000ab8aa159aec48dfae87edb6ad9f"
         "gcov.m4"
         "ac_doxygen.m4")
@@ -33,6 +33,10 @@ build() {
 package() {
   cd "$srcdir/nux"
   make DESTDIR="$pkgdir" install SUBDIRS="data NuxCore NuxGraphics Nux tools"
+  # UnityX includes <NuxGraphics/GestureEvent.h> unconditionally; with gestures
+  # disabled upstream omits this header from install. It is guarded internally
+  # by #ifdef NUX_GESTURES_SUPPORT, so install it as part of the public headers.
+  install -Dm644 NuxGraphics/GestureEvent.h "$pkgdir/usr/include/Nux-4.0/NuxGraphics/GestureEvent.h"
   # Install upstream license/copyright texts
   if [[ -f "$srcdir/debian/copyright" ]]; then
     install -Dm644 "$srcdir/debian/copyright" "$pkgdir/usr/share/licenses/$pkgname/debian-copyright"
