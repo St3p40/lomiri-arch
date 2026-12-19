@@ -112,7 +112,16 @@ dependencies: the rebuilt packages carry `%DEPENDS%` in `.PKGINFO` matching thei
   accountsservice call not present in current releases; `unityx-power-manager` is built with `--disable-nls`
   and `--sbindir=/usr/bin`. `repowerd` and `unityx-power-manager` install their helper binaries in `/usr/bin`
   (updating service/policy paths) instead of shipping a `/usr/sbin` directory entry, which conflicts with the
-  `/usr/sbin -> /usr/bin` symlink owned by the `filesystem` package in a clean container/chroot.
+  `/usr/sbin -> /usr/bin` symlink owned by the `filesystem` package in a clean container/chroot. `qt5-feedback`
+  and `qt5-pim-git` drop broken generated plugin CMake files (`Qt5Feedback_.cmake`, `Qt5Contacts_.cmake`,
+  `Qt5Organizer_.cmake`, `Qt5Versit_.cmake`; empty plugin targets) that broke `find_package()` in
+  `hfd-service`, `lomiri-history-service` and `lomiri-telephony-service`; `nux` installs
+  `NuxGraphics/GestureEvent.h` (guarded by `NUX_GESTURES_SUPPORT`) even with gestures disabled so UnityX
+  compiles against it. Missing build dependencies were added for the `boost` headers, `glm`, `rust`,
+  `python-pillow`, `nlohmann-json`, `xorg-xwayland`, `systemd`, `qt5-tools`, `xf86-input-wacom`,
+  `gnome-online-accounts`/`iso-codes`, `mate-common`/`yelp-tools`/`libxml2` and `xfce4-dev-tools`. `mir` carries
+  `cxxbridge1.patch` and pre-builds its Rust crates so cxx-build's `libcxxbridge1.a` is linked (fixes undefined
+  `cxxbridge1` symbols with current Rust/cxx).
 - **Build status of this revision:** **77/77 packages rebuilt with `makepkg`** — all 62 Lomiri packages and all
   15 UnityX packages (`dee` and `libunity` are new dependencies; `nux`, `unityx` and `unity-control-center`
   were fixed for current GCC/Boost/CMake 4 and for GNOME Online Accounts 3.58). Packages carry `.BUILDINFO`,
