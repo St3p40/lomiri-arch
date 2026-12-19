@@ -80,6 +80,7 @@ jobs:
           find built -maxdepth 2 -name '*-debug-*.pkg.tar.zst' -delete
           mkdir -p pages/lomiri pages/unityx
           cp -a .nojekyll index.html README.md LICENSE lomiri-arch.gpg pages/
+          git config --global --add safe.directory "$PWD"
           git archive HEAD pkgbuilds | tar -x -C pages
           cp built/lomiri/*.pkg.tar.zst pages/lomiri/
           cp built/unityx/*.pkg.tar.zst pages/unityx/
