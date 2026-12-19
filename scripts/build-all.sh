@@ -8,12 +8,28 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${1:-$ROOT/built}"
 mkdir -p "$OUT/lomiri" "$OUT/unityx" "$OUT/logs"
+OUT="$(cd "$OUT" && pwd)"
 export PACKAGER="${PACKAGER:-Stepan <sguralmen@gmail.com>}"
 
 MAKEPKG_EXTRA=()
 if [ "${MAKEPKG_NODEPS:-0}" = "1" ]; then
   MAKEPKG_EXTRA+=(--nodeps)
 fi
+
+# Build only the published packages: disable debug package generation even if
+# the host/container /etc/makepkg.conf enables it (debug packages are not part
+# of the repositories and would otherwise be copied into built/ and Pages).
+MAKEPKG_CONF=""
+if [ -r /etc/makepkg.conf ]; then
+  MAKEPKG_CONF="$OUT/makepkg.conf"
+  sed -E '/^OPTIONS=\(/s/(^|[[:space:]()])debug([[:space:]()])/\1!debug\2/' /etc/makepkg.conf > "$MAKEPKG_CONF"
+  if ! grep -qE '^OPTIONS=\(.*!debug' "$MAKEPKG_CONF"; then
+    echo "warning: could not disable debug packages in $MAKEPKG_CONF" >&2
+  fi
+  MAKEPKG_EXTRA+=(--config "$MAKEPKG_CONF")
+fi
+# Clean package artifacts from an earlier run in the same output directory.
+find "$OUT/lomiri" "$OUT/unityx" -maxdepth 1 -name '*.pkg.tar.zst' -delete 2>/dev/null || true
 
 ORDER="$(python3 - "$ROOT/pkgbuilds" <<'PY'
 import os, re, sys
@@ -85,6 +101,8 @@ while IFS= read -r rel; do
   echo "=== [$total] BUILD $rel $(date +%H:%M:%S) ==="
   ( cd "$d" && LC_ALL=C PKGDEST="$OUT/$repo" makepkg -f --noconfirm --nocheck "${MAKEPKG_EXTRA[@]}" ) >"$log" 2>&1
   rc=$?
+  # Defensive: never leave *-debug-* packages in the output tree.
+  find "$OUT/$repo" -maxdepth 1 -name '*-debug-*.pkg.tar.zst' -delete 2>/dev/null || true
   if [ "$rc" -ne 0 ]; then
     echo "=== FAILED $rel rc=$rc ($log) ===" >&2
     tail -n 25 "$log" >&2

@@ -77,6 +77,7 @@ jobs:
       - name: Assemble Pages tree
         run: |
           rm -rf pages
+          find built -maxdepth 2 -name '*-debug-*.pkg.tar.zst' -delete
           mkdir -p pages/lomiri pages/unityx
           cp -a .nojekyll index.html README.md LICENSE lomiri-arch.gpg pkgbuilds pages/
           cp built/lomiri/*.pkg.tar.zst pages/lomiri/
